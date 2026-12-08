@@ -19,6 +19,7 @@ Shared guidance for AI coding agents working in this repository.
 - `lua/config/navigate.lua`: C-h/j/k/l across windows, tmux panes and Rex blocks
 - `lua/config/format.lua`: `<leader>cf` through the language server or a formatter command
 - `lua/config/agent.lua`: the Rex bridge (`<leader>a`): send code to an agent pane, read it back
+- `bin/jdtls-java`: runs jdtls on a JDK 21+ (`ftplugin/java.lua` passes it as `--java-executable`)
 - `lua/plugins/*.lua`: plugin specs and overrides
 - `README.org`: user-facing docs and keymaps
 
@@ -26,6 +27,7 @@ Shared guidance for AI coding agents working in this repository.
 
 ```bash
 for f in init.lua lua/config/*.lua lua/plugins/*.lua ftplugin/*.lua; do luac -p "$f"; done
+bash -n bin/jdtls-java
 nvim --headless "+checkhealth" "+qa"
 ```
 
@@ -34,6 +36,7 @@ nvim --headless "+checkhealth" "+qa"
 - Keep plugin minimization as a project goal; prefer a few lines of Lua over a new plugin.
 - Do not re-enable removed extras (`dap.*`, `test.*`) unless explicitly requested.
 - For SQL, keep the dadbod workflow; do not reintroduce `sqls` by default.
-- No hostnames, connection names, credentials or personal paths in this repository:
-  database connections come from the environment.
+- No hostnames, connection names, credentials, work material or paths to private files in
+  this repository: database connections come from the environment. A local checkout of a
+  public plugin is fine when the spec falls back to its public source (`lua/plugins/theme.lua`).
 - Update `README.org` when keymaps or workflow docs change.

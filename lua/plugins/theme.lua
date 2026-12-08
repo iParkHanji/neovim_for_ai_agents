@@ -1,4 +1,4 @@
--- Prefer the local colorscheme checkout (works offline);
+-- Prefer the author's local checkout of the colorscheme (works offline);
 -- fall back to cloning the colorscheme monorepo from GitHub when the checkout is
 -- absent. The plugin lives in its nvim-hanji/ folder, so that folder goes on the runtimepath.
 local checkout = vim.fn.expand("~/workspace/colorscheme/nvim-hanji")

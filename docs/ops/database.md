@@ -1,91 +1,61 @@
-# Database Setup (DBUI + Oracle)
+# Databases (vim-dadbod-ui, Oracle)
 
-## Secure Credential Management
+`:DBUI` opens vim-dadbod-ui. Oracle queries run through `sqlplus` (Oracle Instant
+Client is enough). `<leader>cf` formats SQL with `sqlfluff` in its Oracle dialect.
 
-Credentials are stored in **macOS Keychain** and exported as environment variables
-via direnv. No plaintext passwords in config files.
+## Connections come from the environment
 
-### 1. Store credentials in Keychain
+`lua/plugins/database.lua` builds the connection list when Neovim starts. Any prefix
+with all four variables set becomes a connection named after the prefix in lower case,
+so `MY_DB_*` gives a connection called `my_db`. Nothing about a connection is stored in
+this repository.
 
-```sh
-# Pattern: <PREFIX>_USER, <PREFIX>_PASS, <PREFIX>_HOST
-security add-generic-password -a "$USER" -s "MY_DB_USER" -w "your_username"
-security add-generic-password -a "$USER" -s "MY_DB_PASS" -w "your_password"
-security add-generic-password -a "$USER" -s "MY_DB_HOST" -w "db.example.com"
-```
+| Variable           | Holds                          |
+|--------------------|--------------------------------|
+| `<PREFIX>_USER`    | user name                      |
+| `<PREFIX>_PASS`    | password                       |
+| `<PREFIX>_HOST`    | host name                      |
+| `<PREFIX>_SERVICE` | service name (port 1521)       |
 
-### 2. Export via direnv (`~/.config/direnv/envrc`)
-
-```sh
-if MY_DB_USER_VALUE="$(security find-generic-password -a "$USER" -s "MY_DB_USER" -w 2>/dev/null)"; then
-  export MY_DB_USER="$MY_DB_USER_VALUE"
-fi
-if MY_DB_PASS_VALUE="$(security find-generic-password -a "$USER" -s "MY_DB_PASS" -w 2>/dev/null)"; then
-  export MY_DB_PASS="$MY_DB_PASS_VALUE"
-fi
-if MY_DB_HOST_VALUE="$(security find-generic-password -a "$USER" -s "MY_DB_HOST" -w 2>/dev/null)"; then
-  export MY_DB_HOST="$MY_DB_HOST_VALUE"
-fi
-# Clean up temporary variables
-unset MY_DB_USER_VALUE MY_DB_PASS_VALUE MY_DB_HOST_VALUE
-```
-
-### 3. Reference in nvim (`lua/plugins/database.lua`)
-
-```lua
-vim.g.dbs = {}
-local u, p, h = vim.env.MY_DB_USER, vim.env.MY_DB_PASS, vim.env.MY_DB_HOST
-if u and p and h then
-  table.insert(vim.g.dbs, {
-    name = "my_oracle_db",
-    url = "oracle://" .. u .. ":" .. p .. "@" .. h .. ":1521/SERVICE_NAME",
-  })
-end
-```
-
-### Adding more connections
-
-Repeat the pattern with a different prefix (e.g. `STAGING_DB_*`, `DEV_DB_*`).
-Each gets its own Keychain entries, envrc block, and `table.insert` call.
-
-### Updating or removing credentials
+### Keep the values in the macOS Keychain
 
 ```sh
-# Update
-security delete-generic-password -a "$USER" -s "MY_DB_PASS"
-security add-generic-password -a "$USER" -s "MY_DB_PASS" -w "new_password"
-
-# Remove
-security delete-generic-password -a "$USER" -s "MY_DB_USER"
-security delete-generic-password -a "$USER" -s "MY_DB_PASS"
-security delete-generic-password -a "$USER" -s "MY_DB_HOST"
+security add-generic-password -a "$USER" -s MY_DB_USER    -w "your_username"
+security add-generic-password -a "$USER" -s MY_DB_HOST    -w "db.example.com"
+security add-generic-password -a "$USER" -s MY_DB_SERVICE -w "your_service_name"
+# Ends with -w and no value, so security asks for the password
+# and it stays out of the shell history:
+security add-generic-password -a "$USER" -s MY_DB_PASS -w
 ```
 
-## SQLcl Setup for Better Output
+### Export them when the shell starts
 
-### Why SQLcl over sqlplus
+In your shell profile, or in an `.envrc` if you use direnv:
 
-- `SET SQLFORMAT` for table/csv/json/html output
-- Better default column alignment
-- Oracle 11.2 compatible (use legacy 24.4.4 if latest has issues)
-
-### Adapter configuration
-
-In `database.lua`, the Oracle adapter uses the `sqlcl-legacy` wrapper script,
-which handles Java 11+ selection automatically (default `JAVA_HOME` is Java 8):
-
-```lua
--- Wrapper at ~/.config/bin/sqlcl-legacy resolves Java 11+ and legacy binary
-vim.g.dbext_default_ORA_bin = vim.fn.expand("~/.config/bin/sqlcl-legacy")
+```sh
+for v in MY_DB_USER MY_DB_PASS MY_DB_HOST MY_DB_SERVICE; do
+  if val="$(security find-generic-password -a "$USER" -s "$v" -w 2>/dev/null)"; then
+    export "$v=$val"
+  fi
+done
+unset v val
 ```
 
-**Why a wrapper?** SQLcl requires Java 11+, but the system default is Java 8
-(for Gradle/other tools). The wrapper overrides `JAVA_HOME` to Java 11 before
-invoking the SQLcl binary, so DBUI works without changing the global Java version.
+Start Neovim from that shell and `:DBUI` lists `my_db`. Repeat with another prefix
+(`STAGING_DB_*`, `DEV_DB_*`) for more connections.
 
-### Formatting via `login.sql`
+To change a value, delete it and add it again:
 
-SQLcl reads `$SQLPATH/login.sql` on startup. Located at `~/.config/sqlcl/login.sql`:
+```sh
+security delete-generic-password -a "$USER" -s MY_DB_PASS
+security add-generic-password -a "$USER" -s MY_DB_PASS -w
+```
+
+## Output formatting
+
+The `sqlplus` that vim-dadbod starts does not see a `login.sql` in your project folder.
+Put settings that should always apply in `glogin.sql` (with Instant Client:
+`$ORACLE_HOME/glogin.sql`), for example:
 
 ```sql
 SET LINESIZE 200
@@ -94,41 +64,35 @@ SET TRIMSPOOL ON
 SET TAB OFF
 SET WRAP OFF
 SET COLSEP ' | '
-SET UNDERLINE '-'
 SET NUMWIDTH 15
-SET SQLFORMAT ansiconsole
 ```
 
-### SQLFORMAT options
+For a wide `VARCHAR2` column, `COLUMN name FORMAT A40 TRUNCATE` keeps rows on one line.
 
-| Format         | Use case                              |
-|----------------|---------------------------------------|
-| `ansiconsole`  | Colored aligned table (terminal)      |
-| `table`        | Plain aligned table (safe for buffers)|
-| `csv`          | Comma-separated                       |
-| `json`         | JSON output                           |
-| `html`         | HTML table                            |
-| `insert`       | INSERT statements                     |
+## SQLcl instead of sqlplus
 
-If `ansiconsole` shows escape codes in the DBUI result buffer, switch to `table`.
+vim-dadbod runs the program named in `vim.g.dbext_default_ORA_bin` (default `sqlplus`).
+To use SQLcl, whose command is `sql`, set it in `lua/plugins/database.lua`:
 
-### Dual-track SQLcl
+```lua
+vim.g.dbext_default_ORA_bin = "sql"
+```
 
-| Track    | Path                                         | Use case          |
-|----------|----------------------------------------------|-------------------|
-| Latest   | Homebrew cask (`$SQLCLPATH`)                 | Modern Oracle     |
-| Legacy   | `~/.config/sqlcl/legacy/current/` (`$SQLCL_LEGACY_BIN`) | Oracle 11.2 |
+SQLcl runs on Java; if your default `java` is too old for it, name a small wrapper
+script here that sets `JAVA_HOME` first. SQLcl adds `SET SQLFORMAT`: `table` gives
+plain aligned output that reads well in the result buffer; `ansiconsole` can leave
+escape codes there.
 
-## DBUI Quick Reference
+## DBUI quick reference
 
-| Key          | Action                    |
-|--------------|---------------------------|
-| `:DBUI`      | Open database UI          |
-| `o` / Enter  | Open/expand item          |
-| `A`          | Add connection            |
-| `d`          | Delete connection         |
-| `R`          | Refresh                   |
-| `<leader>S`  | Execute query             |
-| `<leader>W`  | Save query                |
+| Key          | Action           |
+|--------------|------------------|
+| `:DBUI`      | Open database UI |
+| `o` / Enter  | Open/expand item |
+| `A`          | Add connection   |
+| `d`          | Delete connection|
+| `R`          | Redraw           |
+| `<leader>S`  | Execute query    |
+| `<leader>W`  | Save query       |
 
-Saved queries go to `~/workspace/sql/dadbod_queries/`.
+Saved queries go to `~/.local/share/nvim/dadbod_queries` (Neovim's data directory).

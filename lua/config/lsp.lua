@@ -2,11 +2,10 @@
 -- nvim-lspconfig provides cmd/filetypes/root_markers defaults.
 -- This file adds server-specific settings and enables the servers in use.
 --
--- Only languages actually read in the editor get a server (reviewed 2026-12-08,
--- docs/2026-12-08-editor-review.org in the dotfiles repo). Agents verify with
+-- Only languages actually read in the editor get a server. Agents verify with
 -- compilers, tests and linters in the terminal, so the editor's servers are for
 -- reading code: go to definition, references, hover, diagnostics.
--- Every server here comes from MacPorts, none from npm.
+-- Servers come from the system package manager (MacPorts on macOS); there is no Mason.
 
 -- Server-specific settings (override defaults from nvim-lspconfig)
 vim.lsp.config("lua_ls", {
@@ -22,9 +21,10 @@ vim.lsp.config("lua_ls", {
 -- texlab: LaTeX. Shell is covered by shellcheck through nvim-lint (lint.lua).
 vim.lsp.enable({ "lua_ls", "pyright", "rust_analyzer", "texlab" })
 
--- silverplate: jargon check for documents read by non-engineers.
--- Starts only under a folder that opts in (.silverplate.toml or .jargon-terms.csv in it
--- or a parent); workspace_required keeps it off everywhere else.
+-- silverplate: the author's prose checker (flags words a non-engineer reader would
+-- stumble on; not released yet). Used only when installed, and only under a folder
+-- that opts in (.silverplate.toml or .jargon-terms.csv in it or a parent);
+-- workspace_required keeps it off everywhere else.
 if vim.fn.executable("silverplate") == 1 then
   vim.lsp.config("silverplate", {
     cmd = { "silverplate", "lsp" },

@@ -19,7 +19,8 @@ commenting and pane navigation are Neovim's own.
 
 - *No framework* — LazyVim was replaced by hand-picked plugins and Neovim 0.12 built-ins.
 - *Few language servers* — =lua_ls=, =pyright=, =rust_analyzer= and =texlab= (all from MacPorts),
-  plus =silverplate= (prose check, opt-in per folder). The servers are for reading code;
+  plus, when installed, =silverplate=, the author's prose checker (not released yet; opt-in per
+  folder). The servers are for reading code;
   agents verify with compilers and tests in the terminal. No Mason: servers come from the
   system package manager.
 - *Native completion and commenting* — =vim.lsp.completion.enable()= with autotrigger, and
@@ -58,8 +59,8 @@ nvim  # lazy.nvim installs the plugins pinned in lazy-lock.json on first run
 #+end_src
 
 Language servers and tools come from the system: =lua-language-server=, =pyright=,
-=rust-analyzer=, =texlab=, =shellcheck=, =shfmt=, =ruff= (MacPorts on macOS). Rex is needed only
-for the agent bridge and Rex pane navigation.
+=rust-analyzer=, =texlab=, =shellcheck=, =shfmt=, =ruff= (MacPorts on macOS). Java needs =jdtls=
+and a JDK 21 or newer. Rex is needed only for the agent bridge and Rex pane navigation.
 
 * Working with agents
 
@@ -271,35 +272,23 @@ This is the nvim-jdtls recommended approach because jdtls needs per-project work
 The launcher is =jdtls= on =PATH= or the manual install under =~/.local/share/jdtls=.
 There is no debugger: the debug and test bundles came from Mason, which is gone.
 
-*** JDK environment (JDK 21 for builds)
+*** Which Java runs what
 
-Builds and jdtls run on JDK 21 (jenv global). Other JDKs may be installed but are not used here.
+jdtls itself needs JDK 21 or newer. =ftplugin/java.lua= gives the launcher =bin/jdtls-java= as its
+=--java-executable=; the script runs the first Java 21+ it finds in =$JAVA_HOME=, jenv, the usual
+JDK folders (=/Library/Java/JavaVirtualMachines=, MacPorts' =/opt/local/Library/Java/JavaVirtualMachines=,
+=/usr/lib/jvm=) and =PATH=. So jdtls starts even when your default =java= is older.
 
-| Component             | JDK  | Path / Notes                                         |
-|-----------------------+------+------------------------------------------------------|
-| jenv global           | 21   | =JAVA_HOME= → =~/.jenv/versions/21=                 |
-| jdtls runtime         | 21   | Via =~/.config/bin/jdtls-java= wrapper: jenv first, then newest >= 21 |
-| Gradle daemon         | 21   | =java.import.gradle.java.home= → =JAVA_HOME=        |
-| Project compile target | per-project | Set by =sourceCompatibility= in =build.gradle= |
+| What           | Java        | Set by                                               |
+|----------------+-------------+------------------------------------------------------|
+| jdtls itself   | 21+         | =bin/jdtls-java=                                     |
+| Gradle import  | =JAVA_HOME= | =java.import.gradle.java.home=                       |
+| Compile target | per project | =sourceCompatibility= / =targetCompatibility= in =build.gradle= |
 
-JDK 21 path: =/opt/local/Library/Java/JavaVirtualMachines/jdk-21-eclipse-temurin.jdk/= (MacPorts =openjdk21-temurin=).
+=configuration.runtimes= declares JDK 21 at the MacPorts path on macOS, or at
+=/usr/lib/jvm/java-21-openjdk-amd64= on Linux, when that folder exists.
 
-**** How it works
-1. *jdtls process* runs on JDK 21 via =~/.config/bin/jdtls-java= wrapper.
-   The wrapper checks jenv first, then falls back through JDK 25/24/.../21 paths.
-   Must return JDK >= 21 or jdtls refuses to start.
-
-2. *Gradle import* uses JDK 21 via =java.import.gradle.java.home= (= =JAVA_HOME=).
-
-3. *Compilation target* is set by =sourceCompatibility= / =targetCompatibility=
-   in =build.gradle=. jdtls reads this from Gradle metadata.
-   The =configuration.runtimes= list declares JDK 21 as the default runtime.
-
-**** jenv integration
-=jenv= global is set to =21=. The =jdtls-java= wrapper checks jenv first;
-since jenv now returns JDK 21 (>= 17), it is used directly for the jdtls process.
-
-**** Multi-module Gradle root detection
+*** Multi-module Gradle root detection
 For multi-module Gradle projects, =find_root= must find the *parent* root,
 not a child subproject's =build.gradle=. Consider this layout:
 #+begin_example
@@ -334,12 +323,12 @@ Tier 1 skips past child =build.gradle= files and lands on the parent where
 =settings.gradle= lives. jdtls then imports the entire multi-module project
 with all submodule dependencies resolved.
 
-**** Troubleshooting
+*** Troubleshooting
 - =:checkhealth vim.lsp= — check jdtls is attached and shows the correct root dir.
 - The LSP log, =~/.local/state/nvim/lsp.log= — look for Gradle import errors or JDK version complaints.
 - Workspace cache at =~/.cache/nvim/jdtls-workspaces/<project>/= — delete to force reimport.
 - If classes don't resolve after import, check the LSP log for
-  ="jdtls requires at least Java 21"= (jdtls-java wrapper issue) or
+  ="jdtls-java: no Java 21 or newer found"= (install a JDK 21+ or set =JAVA_HOME=) or
   Gradle daemon failures (JDK mismatch).
 
 * References
@@ -348,3 +337,12 @@ with all submodule dependencies resolved.
 - [[https://neovim.io/doc/user/lsp/][Neovim LSP docs]] — native LSP configuration
 - [[https://github.com/iParkHanji/colorscheme-hanji][Hanji colorscheme]]
 - [[https://github.com/iParkHanji/emacs_for_ai_agents][emacs_for_ai_agents]] — the Emacs configuration with the same keys and agent bridge
+
+* License and Contributing
+
+Copyright 2026 Kay Park. Licensed under the Apache License, Version 2.0; see =LICENSE=.
+
+The configuration started from the [[https://github.com/LazyVim/starter][LazyVim starter]] (also Apache-2.0).
+=stylua.toml= and the =.gitignore= patterns come from it; the rest has been rewritten since.
+
+Issues and pull requests: see [[file:CONTRIBUTING.md][CONTRIBUTING.md]].

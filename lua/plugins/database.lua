@@ -2,11 +2,9 @@ return {
   {
     "kristijanhusak/vim-dadbod-ui",
     dependencies = {
-      {
-        "tpope/vim-dadbod",
-        -- Default: sqlplus (fast). Set to sqlcl-legacy for advanced features:
-        -- vim.g.dbext_default_ORA_bin = vim.fn.expand("~/.config/bin/sqlcl-legacy")
-      },
+      -- Oracle queries run through sqlplus; set vim.g.dbext_default_ORA_bin to use
+      -- another client, such as SQLcl's `sql` (docs/ops/database.md).
+      "tpope/vim-dadbod",
       {
         "kristijanhusak/vim-dadbod-completion",
         ft = { "sql", "mysql", "plsql" },
@@ -28,7 +26,7 @@ return {
     },
     init = function()
       vim.g.db_ui_use_nerd_fonts = 1
-      vim.g.db_ui_save_location = "~/workspace/sql/dadbod_queries"
+      vim.g.db_ui_save_location = vim.fn.stdpath("data") .. "/dadbod_queries"
       vim.g.dbs = {}
       -- Oracle connections come from the environment (direnv/Keychain), and no name is kept here.
       -- Any prefix with all four of <PREFIX>_USER, _PASS, _HOST and _SERVICE set becomes a

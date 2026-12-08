@@ -31,11 +31,12 @@ if not jdtls_cmd then
   return
 end
 
+-- jdtls needs JDK 21+; bin/jdtls-java finds one even when the default `java` is older.
 local config = {
   cmd = {
     jdtls_cmd,
     "--java-executable",
-    vim.fn.expand("~/.config/bin/jdtls-java"),
+    vim.fn.stdpath("config") .. "/bin/jdtls-java",
     "-data",
     workspace_dir,
   },
@@ -50,7 +51,7 @@ local config = {
         },
       },
       configuration = {
-        -- Only JDKs present on this machine.
+        -- JDK 21 at the usual MacPorts or Debian/Ubuntu path, if present.
         runtimes = vim.tbl_filter(function(rt)
           return vim.fn.isdirectory(rt.path) == 1
         end, vim.fn.has("mac") == 1 and {
