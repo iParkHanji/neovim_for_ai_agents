@@ -1,0 +1,348 @@
+* Neovim for AI agents
+
+A small Neovim 0.12 configuration for reviewing work that coding agents (Claude Code,
+Codex, local models) do in the terminal. The agents write; Neovim is where you read the
+change, check it and send it back. [[https://github.com/folke/lazy.nvim][lazy.nvim]] loads 22 plugins; LSP, completion,
+commenting and pane navigation are Neovim's own.
+
+| Neovim     | 0.12+ (no framework; lazy.nvim loads the plugins)          |
+| LSP        | Native =vim.lsp.config/enable= + nvim-lspconfig defaults   |
+| Completion | Native =vim.lsp.completion.enable=                        |
+| Formatting | =<leader>cf=: the language server, else a command per filetype |
+| Panes      | =C-h/j/k/l= across Neovim windows, tmux panes and Rex blocks |
+| Agents     | =<leader>a=: send code to an agent pane in Rex, read its screen back |
+| Theme      | [[https://github.com/iParkHanji/colorscheme-hanji][Hanji]] (dark/light, transparent) |
+| Git        | Fugitive + Diffview + Gitsigns                             |
+| Picker     | snacks.nvim (picker, explorer, indent, notifier)           |
+
+** Key Choices
+
+- *No framework* — LazyVim was replaced by hand-picked plugins and Neovim 0.12 built-ins.
+- *Few language servers* — =lua_ls=, =pyright=, =rust_analyzer= and =texlab= (all from MacPorts),
+  plus =silverplate= (prose check, opt-in per folder). The servers are for reading code;
+  agents verify with compilers and tests in the terminal. No Mason: servers come from the
+  system package manager.
+- *Native completion and commenting* — =vim.lsp.completion.enable()= with autotrigger, and
+  the built-in =gc= operator. No nvim-cmp, no comment plugin.
+- *No formatter plugin* — =<leader>cf= asks the language server, else runs =shfmt=, =ruff format=
+  or =sqlfluff= (Oracle dialect) and changes the buffer only when the command succeeds.
+- *No navigation plugin* — =lua/config/navigate.lua= moves between windows and, at Neovim's edge,
+  into the neighbouring tmux pane or Rex block.
+- *Fugitive + Gitsigns + Diffview* — the review tools: hunks, full diffs, file history, blame.
+- *Updates on purpose* — the lazy.nvim update checker is off; run =:Lazy sync= and commit
+  =lazy-lock.json= when you choose to.
+- *Org stays readable* — nvim-orgmode gives highlighting, folding and links for =.org= files;
+  Emacs remains the tool for export and agenda.
+
+** Plugins (22)
+
+| Area         | Plugins                                                       |
+|--------------+---------------------------------------------------------------|
+| Loader       | lazy.nvim                                                     |
+| LSP          | nvim-lspconfig (server defaults), nvim-jdtls (Java), lazydev.nvim (Lua) |
+| Lint         | nvim-lint (=shellcheck=)                                      |
+| Tree-sitter  | nvim-treesitter (main branch), nvim-ts-autotag                |
+| Finding      | snacks.nvim, grug-far.nvim, trouble.nvim, todo-comments.nvim  |
+| Git          | vim-fugitive, gitsigns.nvim, diffview.nvim                    |
+| Editing      | mini.ai, mini.pairs, mini.icons, which-key.nvim               |
+| Org          | orgmode                                                       |
+| SQL (Oracle) | vim-dadbod, vim-dadbod-ui, vim-dadbod-completion              |
+
+The Hanji colorscheme is loaded from a local checkout when present, else from GitHub.
+
+* Installation
+
+#+begin_src bash
+git clone https://github.com/iParkHanji/neovim_for_ai_agents.git ~/.config/nvim
+nvim  # lazy.nvim installs the plugins pinned in lazy-lock.json on first run
+#+end_src
+
+Language servers and tools come from the system: =lua-language-server=, =pyright=,
+=rust-analyzer=, =texlab=, =shellcheck=, =shfmt=, =ruff= (MacPorts on macOS). Rex is needed only
+for the agent bridge and Rex pane navigation.
+
+* Working with agents
+
+The agent runs in its own terminal pane and edits files; Neovim is open beside it. A review loop:
+
+1. *See the change.* Files the agent wrote reload when Neovim regains focus (=checktime=).
+   =<leader>gd= opens Diffview over the working tree; =]g= / =[g= walk the hunks and =gh=
+   previews one.
+2. *Check it.* =<leader>xx= lists diagnostics from the language servers. Neovim's own LSP keys
+   read the code: =K= hover, =<C-]>= definition, =grr= references. Builds and tests stay in the
+   terminal.
+3. *Answer the agent.* Select the lines you mean and send them: =<leader>ar= pastes a reference
+   (=@file lines 10-20=), =<leader>as= pastes the lines themselves as a fenced block. Nothing is
+   submitted: you finish the sentence and press Enter in the agent pane.
+4. *Read what it said.* =<leader>ac= copies the agent pane's screen and scrollback into a
+   scratch buffer, where you can search it and open the files it names with =gf=.
+5. *Keep or discard.* Stage with =gs= / =gS=, reset with =gx= / =gX=, commit from =<leader>gg=.
+
+** Agent bridge (Rex)
+
+=lua/config/agent.lua= talks to the Rex terminal through its =rex= command. It is loaded only when
+=rex= is installed.
+
+| Mode | Key          | Action                                                     |
+|------+--------------+------------------------------------------------------------|
+| n    | =<leader>aa= | Choose the agent pane (asked once, then remembered)        |
+| n    | =<leader>ar= | Send =@file= to the agent                                  |
+| x    | =<leader>ar= | Send =@file lines a-b= to the agent                        |
+| x    | =<leader>as= | Send the selected lines as a fenced code block             |
+| n    | =<leader>ac= | Show the agent pane's screen and scrollback in a buffer    |
+
+The picker lists the other panes of this Rex session with the last line on each screen.
+Multi-line text goes as a bracketed paste, so the agent does not submit at the first newline.
+
+* Key Maps
+
+** Panes and windows
+
+| Mode | Key     | Action                                                        |
+|------+---------+---------------------------------------------------------------|
+| n    | =<C-h>= | Window to the left; at Neovim's edge, the tmux pane or Rex block |
+| n    | =<C-j>= | Window below, then the pane below                             |
+| n    | =<C-k>= | Window above, then the pane above                             |
+| n    | =<C-l>= | Window to the right, then the pane to the right               |
+| n    | =<A-h>= / =<A-l>= | Narrower / wider window                             |
+| n    | =<A-j>= / =<A-k>= | Shorter / taller window                             |
+| n    | =<C-w>z= | Zoom toggle (like tmux =C-b z=)                              |
+
+Inside tmux the keys stop at tmux's edge. Coming back from a tmux pane into Neovim needs the
+usual =is_vim= bindings in =tmux.conf=; Rex moves between its blocks with its own keys.
+
+** Finder (snacks.nvim)
+
+| Mode | Key          | Action         |
+|------+--------------+----------------|
+| n    | =<leader>ff= | Find files     |
+| n    | =<leader>fg= | Grep           |
+| n    | =<leader>fb= | Buffers        |
+| n    | =<leader>fh= | Help           |
+| n    | =<leader>fr= | Recent files   |
+| n    | =<leader>e=  | File explorer  |
+
+** Code
+
+| Mode | Key          | Action                                                  |
+|------+--------------+---------------------------------------------------------|
+| n    | =<leader>cf= | Format the buffer (language server, else shfmt / ruff / sqlfluff) |
+| n/x  | =gc= / =gcc= | Comment (built in)                                      |
+
+** Diagnostics (Trouble)
+
+| Mode | Key          | Action                    |
+|------+--------------+---------------------------|
+| n    | =<leader>xx= | Diagnostics (Trouble)     |
+| n    | =<leader>xX= | Buffer diagnostics        |
+| n    | =<leader>xq= | Quickfix list (Trouble)   |
+| n    | =<leader>xl= | Location list (Trouble)   |
+| n    | =<leader>xt= | TODOs (Trouble)           |
+
+** Search & Replace
+
+| Mode | Key          | Action                       |
+|------+--------------+------------------------------|
+| n    | =<leader>sr= | GrugFar (search and replace) |
+
+** General
+
+| Mode | Key          | Action                              |
+|------+--------------+-------------------------------------|
+| n    | =<leader>bn= | Next buffer                         |
+| n    | =<leader>bp= | Previous buffer                     |
+| v    | =<leader>y=  | Yank selection to system clipboard  |
+| n    | =<leader>yp= | Paste from clipboard (after)        |
+| n    | =<leader>yP= | Paste from clipboard (before)       |
+| n    | =g==          | Increment number                    |
+| n    | =g-=          | Decrement number                    |
+| v    | =g==          | Increment numbers sequentially      |
+| v    | =g-=          | Decrement numbers sequentially      |
+| v    | =<C-s>=      | Sort selected lines                 |
+| v    | =<leader>rr= | Replace selected text in whole file |
+| v    | =J=          | Move selected line(s) down          |
+| v    | =K=          | Move selected line(s) up            |
+
+** Git
+
+Fugitive is the primary Git UI, with Gitsigns for hunk operations and Diffview for diff review.
+
+| Mode | Key          | Action            |
+|------+--------------+-------------------|
+| n    | =<leader>gg= | Fugitive status   |
+| n    | =<leader>gc= | Fugitive commit   |
+| n    | =<leader>gb= | Fugitive blame    |
+| n    | =<leader>gl= | Fugitive log      |
+| n    | =<leader>gd= | Diffview open     |
+| n    | =<leader>gD= | Diffview close    |
+| n    | =]g=         | Next git hunk     |
+| n    | =[g=         | Previous git hunk |
+| n    | =gs=         | Stage hunk        |
+| n    | =gS=         | Stage buffer      |
+| n    | =gx=         | Reset hunk        |
+| n    | =gX=         | Reset buffer      |
+| n    | =gu=         | Undo stage hunk   |
+| n    | =gh=         | Preview hunk      |
+
+*** Git Workflow (Fugitive + Gitsigns + Diffview)
+
+**** 1) Stage changes
+- Stage hunks from code: =gs= (hunk), =gS= (buffer), =gh= (preview first)
+- Or open Fugitive status: =<leader>gg= (=:Git=), press =s= to stage, =u= to unstage
+
+**** 2) Commit
+- =<leader>gc= or =cc= from Fugitive status buffer
+- Write message, =:wq= to confirm
+
+**** 3) Diff review
+- =<leader>gd= opens Diffview for full repo diff
+- =:DiffviewFileHistory %= for current file history
+- =:Gvdiffsplit= for inline diff of current file
+
+**** 4) Push / Pull
+- =:Git push=, =:Git pull --rebase=, =:Git fetch= from command line
+- Or use =P= / =p= shortcuts from Fugitive status buffer
+
+**** Quick habits
+- Before commit: =gh= on important hunks + =<leader>gd= full diff pass
+- Before push: =<leader>gg= to confirm clean status
+- For blame: =<leader>gb= to see line-by-line history
+
+** Bracket Navigation (~]~ / ~[~)
+
+Unified heading navigation across org and markdown. Matches Emacs convention.
+
+| Mode | Key  | Scope  | Action                |
+|------+------+--------+-----------------------|
+| n    | =]]= | org/md | Next heading          |
+| n    | =[[= | org/md | Prev heading          |
+| n    | =]h= | org/md | Next heading (alias)  |
+| n    | =[h= | org/md | Prev heading (alias)  |
+| n    | =]s= | org    | Next same-level       |
+| n    | =[s= | org    | Prev same-level       |
+| n    | =]u= | org    | Parent heading        |
+
+** Orgmode Text Objects
+
+| Mode | Key | Action                   |
+|------+-----+--------------------------|
+| o/x  | ic  | Inner heading            |
+| o/x  | ac  | Around heading           |
+| o/x  | is  | Inner subtree            |
+| o/x  | as  | Around subtree           |
+| o/x  | iC  | Inner heading from root  |
+| o/x  | aC  | Around heading from root |
+| o/x  | iS  | Inner subtree from root  |
+| o/x  | aS  | Around subtree from root |
+
+** Spell Checking
+
+Spell checking is disabled globally and enabled for prose filetypes (markdown, text, gitcommit, org).
+Korean (Hangul) and other CJK characters are skipped via =spelllang = { "en", "cjk" }=.
+Personal dictionary is stored in =spell/en.utf-8.add=.
+
+| Mode | Key | Action                          |
+|------+-----+---------------------------------|
+| n    | zg  | Add word to personal dictionary |
+| n    | zw  | Mark word as wrong              |
+| n    | zug | Undo zg (remove good word)      |
+| n    | ]s  | Jump to next misspelled word    |
+| n    | [s  | Jump to previous misspelled     |
+| n    | z=  | Show spelling suggestions       |
+
+** SQL and Oracle (reference)
+
+vim-dadbod-ui (=:DBUI=) runs queries through =sqlplus=. Connections come from the environment
+and no name or host is kept in this repository: every =<PREFIX>_USER=, =_PASS=, =_HOST= and
+=_SERVICE= set becomes a connection named after the prefix. Setup, Keychain storage and the
+SQLcl options are in [[file:docs/ops/database.md][docs/ops/database.md]].
+
+** Java (jdtls)
+
+jdtls (Eclipse JDT Language Server) is configured via =ftplugin/java.lua=, not through =vim.lsp.enable()=.
+This is the nvim-jdtls recommended approach because jdtls needs per-project workspace isolation and =start_or_attach()= semantics.
+
+| Mode | Key          | Action           |
+|------+--------------+------------------|
+| n    | =<leader>jr= | Organize imports |
+
+The launcher is =jdtls= on =PATH= or the manual install under =~/.local/share/jdtls=.
+There is no debugger: the debug and test bundles came from Mason, which is gone.
+
+*** JDK environment (JDK 21 for builds)
+
+Builds and jdtls run on JDK 21 (jenv global). Other JDKs may be installed but are not used here.
+
+| Component             | JDK  | Path / Notes                                         |
+|-----------------------+------+------------------------------------------------------|
+| jenv global           | 21   | =JAVA_HOME= → =~/.jenv/versions/21=                 |
+| jdtls runtime         | 21   | Via =~/.config/bin/jdtls-java= wrapper: jenv first, then newest >= 21 |
+| Gradle daemon         | 21   | =java.import.gradle.java.home= → =JAVA_HOME=        |
+| Project compile target | per-project | Set by =sourceCompatibility= in =build.gradle= |
+
+JDK 21 path: =/opt/local/Library/Java/JavaVirtualMachines/jdk-21-eclipse-temurin.jdk/= (MacPorts =openjdk21-temurin=).
+
+**** How it works
+1. *jdtls process* runs on JDK 21 via =~/.config/bin/jdtls-java= wrapper.
+   The wrapper checks jenv first, then falls back through JDK 25/24/.../21 paths.
+   Must return JDK >= 21 or jdtls refuses to start.
+
+2. *Gradle import* uses JDK 21 via =java.import.gradle.java.home= (= =JAVA_HOME=).
+
+3. *Compilation target* is set by =sourceCompatibility= / =targetCompatibility=
+   in =build.gradle=. jdtls reads this from Gradle metadata.
+   The =configuration.runtimes= list declares JDK 21 as the default runtime.
+
+**** jenv integration
+=jenv= global is set to =21=. The =jdtls-java= wrapper checks jenv first;
+since jenv now returns JDK 21 (>= 17), it is used directly for the jdtls process.
+
+**** Multi-module Gradle root detection
+For multi-module Gradle projects, =find_root= must find the *parent* root,
+not a child subproject's =build.gradle=. Consider this layout:
+#+begin_example
+my-project/            <- parent (has settings.gradle, gradlew, .git)
+  settings.gradle
+  gradlew
+  build.gradle
+  lib/
+  common/              <- child module
+    build.gradle
+    src/
+  module-a/            <- child module
+    build.gradle
+    src/
+  module-b/            <- child module
+    build.gradle
+    src/
+#+end_example
+
+When you open =module-a/src/Foo.java=, =find_root= walks upward.
+If =build.gradle= is in the marker list, it matches =module-a/build.gradle= first
+and jdtls only imports that single module — cross-module classes won't resolve.
+
+The fix is to split markers into two priority tiers:
+#+begin_src lua
+-- Tier 1: top-level markers (finds my-project/, not module-a/)
+find_root({ "settings.gradle", "settings.gradle.kts", "gradlew", "mvnw", ".git" })
+-- Tier 2: fallback for standalone single-module projects
+find_root({ "build.gradle", "build.gradle.kts", "pom.xml" })
+#+end_src
+Tier 1 skips past child =build.gradle= files and lands on the parent where
+=settings.gradle= lives. jdtls then imports the entire multi-module project
+with all submodule dependencies resolved.
+
+**** Troubleshooting
+- =:checkhealth vim.lsp= — check jdtls is attached and shows the correct root dir.
+- The LSP log, =~/.local/state/nvim/lsp.log= — look for Gradle import errors or JDK version complaints.
+- Workspace cache at =~/.cache/nvim/jdtls-workspaces/<project>/= — delete to force reimport.
+- If classes don't resolve after import, check the LSP log for
+  ="jdtls requires at least Java 21"= (jdtls-java wrapper issue) or
+  Gradle daemon failures (JDK mismatch).
+
+* References
+
+- [[https://github.com/folke/lazy.nvim][lazy.nvim]] — plugin manager
+- [[https://neovim.io/doc/user/lsp/][Neovim LSP docs]] — native LSP configuration
+- [[https://github.com/iParkHanji/colorscheme-hanji][Hanji colorscheme]]
+- [[https://github.com/iParkHanji/emacs_for_ai_agents][emacs_for_ai_agents]] — the Emacs configuration with the same keys and agent bridge

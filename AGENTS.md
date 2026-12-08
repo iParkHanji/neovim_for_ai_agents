@@ -1,0 +1,39 @@
+# AGENTS.md
+
+Shared guidance for AI coding agents working in this repository.
+
+## Current State
+
+- Plugin loader: lazy.nvim (no framework); 22 plugins pinned in `lazy-lock.json`
+- LSP: native `vim.lsp.config/enable` (Neovim 0.12), nvim-lspconfig for server defaults only.
+  Servers come from the system package manager; there is no Mason.
+- Completion, commenting, formatting and pane navigation are native: no plugin for them
+- SQL workflow is `vim-dadbod` + `vim-dadbod-ui` + `vim-dadbod-completion` (no `sqls`)
+- DAP/test extras were removed to keep plugin dependencies small
+
+## Key Files
+
+- `init.lua`: loads the modules under `lua/config/`
+- `lua/config/lazy.lua`: lazy.nvim bootstrap and plugin spec loader (update checker off)
+- `lua/config/lsp.lua`: native LSP server configs and LspAttach autocmd
+- `lua/config/navigate.lua`: C-h/j/k/l across windows, tmux panes and Rex blocks
+- `lua/config/format.lua`: `<leader>cf` through the language server or a formatter command
+- `lua/config/agent.lua`: the Rex bridge (`<leader>a`): send code to an agent pane, read it back
+- `lua/plugins/*.lua`: plugin specs and overrides
+- `README.org`: user-facing docs and keymaps
+
+## Validation Commands
+
+```bash
+for f in init.lua lua/config/*.lua lua/plugins/*.lua ftplugin/*.lua; do luac -p "$f"; done
+nvim --headless "+checkhealth" "+qa"
+```
+
+## Editing Rules
+
+- Keep plugin minimization as a project goal; prefer a few lines of Lua over a new plugin.
+- Do not re-enable removed extras (`dap.*`, `test.*`) unless explicitly requested.
+- For SQL, keep the dadbod workflow; do not reintroduce `sqls` by default.
+- No hostnames, connection names, credentials or personal paths in this repository:
+  database connections come from the environment.
+- Update `README.org` when keymaps or workflow docs change.
