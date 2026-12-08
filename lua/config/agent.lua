@@ -89,7 +89,9 @@ local function file_name()
     vim.notify("This buffer has no file", vim.log.levels.WARN)
     return nil
   end
-  return vim.fn.fnamemodify(name, ":.")
+  -- The full path, with ~ for home: the agent runs in its own working directory,
+  -- so a path relative to Neovim's could name a different file there.
+  return vim.fn.fnamemodify(name, ":p:~")
 end
 
 local function send_reference(visual)

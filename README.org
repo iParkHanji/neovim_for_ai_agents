@@ -72,7 +72,7 @@ The agent runs in its own terminal pane and edits files; Neovim is open beside i
    read the code: =K= hover, =<C-]>= definition, =grr= references. Builds and tests stay in the
    terminal.
 3. *Answer the agent.* Select the lines you mean and send them: =<leader>ar= pastes a reference
-   (=@file lines 10-20=), =<leader>as= pastes the lines themselves as a fenced block. Nothing is
+   (=@~/path/to/file lines 10-20=), =<leader>as= pastes the lines themselves as a fenced block. Nothing is
    submitted: you finish the sentence and press Enter in the agent pane.
 4. *Read what it said.* =<leader>ac= copies the agent pane's screen and scrollback into a
    scratch buffer, where you can search it and open the files it names with =gf=.
@@ -92,7 +92,9 @@ The agent runs in its own terminal pane and edits files; Neovim is open beside i
 | n    | =<leader>ac= | Show the agent pane's screen and scrollback in a buffer    |
 
 The picker lists the other panes of this Rex session with the last line on each screen.
-Multi-line text goes as a bracketed paste, so the agent does not submit at the first newline.
+Paths are full, with =~= for home (=@~/project/src/main.py=), because the agent resolves them
+from its own working directory. Multi-line text goes as a bracketed paste, so the agent does
+not submit at the first newline.
 
 * Key Maps
 
