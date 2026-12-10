@@ -24,28 +24,43 @@ local function last_line(text)
   return vim.trim(lines[#lines] or "")
 end
 
--- Offer every other block of this Rex session, with the last line on its screen.
+-- Offer every other block of every Rex session, with the last line on its screen.
 local function pick(on_pick)
-  local out = rex({ "block", "ls", "--json" })
-  local ok, data = pcall(vim.json.decode, out or "")
-  if not ok or type(data) ~= "table" then
-    return
-  end
+  local sessions = vim.json.decode(rex({ "ls", "--json" }) or "{}", { luanil = { object = true } })
   local items = {}
-  for _, b in ipairs(data.blocks or {}) do
-    if b.block_id ~= vim.env.REX_BLOCK then
-      local screen = rex({ "capture", "-s", b.block_id, "-b", b.block_id, "--trim" })
-      table.insert(items, { id = b.block_id, label = b.label or "", last = last_line(screen) })
+  -- This session first, then the rest in Rex's order.
+  local here = vim.json.decode(rex({ "whoami", "--json" }) or "{}", { luanil = { object = true } }) or {}
+  local list, rest = {}, {}
+  for _, sess in ipairs((sessions and sessions.sessions) or {}) do
+    table.insert(sess.session_id == here.session_id and list or rest, sess)
+  end
+  vim.list_extend(list, rest)
+  for _, sess in ipairs(list) do
+    local out = rex({ "block", "ls", "-s", sess.session_id, "--json" })
+    local ok, data = pcall(vim.json.decode, out or "")
+    if ok and type(data) == "table" then
+      for _, b in ipairs(data.blocks or {}) do
+        if b.block_id ~= vim.env.REX_BLOCK then
+          local screen = rex({ "capture", "-s", b.block_id, "-b", b.block_id, "--trim" })
+          table.insert(items, {
+            id = b.block_id,
+            session = sess.label or "",
+            here = sess.session_id == here.session_id,
+            label = b.label or "",
+            last = last_line(screen),
+          })
+        end
+      end
     end
   end
   if #items == 0 then
-    vim.notify("No other pane in this Rex session", vim.log.levels.WARN)
+    vim.notify("No other pane in any Rex session", vim.log.levels.WARN)
     return
   end
   vim.ui.select(items, {
     prompt = "Agent pane",
     format_item = function(it)
-      return string.format("%-10s %s  %s", it.label, it.id:sub(-6), it.last:sub(1, 60))
+      return string.format("%s %-18s %-8s %s  %s", it.here and "●" or " ", it.session:sub(1, 18), it.label, it.id:sub(-6), it.last:sub(1, 50))
     end,
   }, function(choice)
     if choice then

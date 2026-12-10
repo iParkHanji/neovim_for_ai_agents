@@ -92,7 +92,8 @@ The agent runs in its own terminal pane and edits files; Neovim is open beside i
 | x    | =<leader>as= | Send the selected lines as a fenced code block             |
 | n    | =<leader>ac= | Show the agent pane's screen and scrollback in a buffer    |
 
-The picker lists the other panes of this Rex session with the last line on each screen.
+The picker lists the panes of every Rex session, this session first and marked with =●=, each with
+the last line on its screen.
 Paths are full, with =~= for home (=@~/project/src/main.py=), because the agent resolves them
 from its own working directory. Multi-line text goes as a bracketed paste, so the agent does
 not submit at the first newline.
