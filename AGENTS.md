@@ -18,7 +18,11 @@ Shared guidance for AI coding agents working in this repository.
 - `lua/config/lsp.lua`: native LSP server configs and LspAttach autocmd
 - `lua/config/navigate.lua`: C-h/j/k/l across windows, tmux panes and Rex blocks
 - `lua/config/format.lua`: `<leader>cf` through the language server or a formatter command
-- `lua/config/agent.lua`: the Rex bridge (`<leader>a`): send code to an agent pane, read it back
+- `lua/config/agent.lua`: the agent bridge (`<leader>a`), target T3 Code (clipboard) > Rex > tmux:
+  send references, snippets, diagnostics and hunks; pick changed files and worktrees; capture or
+  live-tail an agent pane (its timer runs only while tailing)
+- `lua/config/autocmds.lua`: autocmds, including `checktime` on focus and a quiet 2-second timer
+  that reloads unmodified buffers an agent rewrote (normal mode only)
 - `bin/jdtls-java`: runs jdtls on a JDK 21+ (`ftplugin/java.lua` passes it as `--java-executable`)
 - `lua/plugins/*.lua`: plugin specs and overrides
 - `README.org`: user-facing docs and keymaps

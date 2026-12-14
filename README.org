@@ -1,16 +1,17 @@
 * Neovim for AI agents
 
 A small Neovim 0.12 configuration for reviewing work that coding agents (Claude Code,
-Codex, local models) do in the terminal. The agents write; Neovim is where you read the
-change, check it and send it back. [[https://github.com/folke/lazy.nvim][lazy.nvim]] loads 22 plugins; LSP, completion,
-commenting and pane navigation are Neovim's own.
+Codex, Antigravity, local models) do inside *T3 Code*, *Rex*, or over *SSH/tmux*. The
+agents write; Neovim is where you read the change, check it with LSP and Diffview, and
+send crisp feedback back. [[https://github.com/folke/lazy.nvim][lazy.nvim]] loads 22 plugins; LSP, completion,
+commenting, pane navigation, and the agent bridge are Neovim's own Lua.
 
 | Neovim     | 0.12+ (no framework; lazy.nvim loads the plugins)          |
 | LSP        | Native =vim.lsp.config/enable= + nvim-lspconfig defaults   |
 | Completion | Native =vim.lsp.completion.enable=                        |
 | Formatting | =<leader>cf=: the language server, else a command per filetype |
 | Panes      | =C-h/j/k/l= across Neovim windows, tmux panes and Rex blocks |
-| Agents     | =<leader>a=: send code to an agent pane in Rex, read its screen back |
+| Agents     | =<leader>a=: review loop for T3 Code (clipboard/OSC 52), Rex, and tmux |
 | Theme      | [[https://github.com/iParkHanji/colorscheme-hanji][Hanji]] (dark/light, transparent) |
 | Git        | Fugitive + Diffview + Gitsigns                             |
 | Picker     | snacks.nvim (picker, explorer, indent, notifier)           |
@@ -60,43 +61,59 @@ nvim  # lazy.nvim installs the plugins pinned in lazy-lock.json on first run
 
 Language servers and tools come from the system: =lua-language-server=, =pyright=,
 =rust-analyzer=, =texlab=, =shellcheck=, =shfmt=, =ruff= (MacPorts on macOS). Java needs =jdtls=
-and a JDK 21 or newer. Rex is needed only for the agent bridge and Rex pane navigation.
+and a JDK 21 or newer. Neither Rex nor tmux is required: inside T3 Code or a plain terminal,
+the agent bridge defaults to the system clipboard (with built-in OSC 52 over SSH).
 
 * Working with agents
 
-The agent runs in its own terminal pane and edits files; Neovim is open beside it. A review loop:
+Whether you open Neovim *inside T3 Code's terminal drawer*, beside a terminal agent in *Rex*,
+or over *SSH/tmux*, the review loop stays identical:
 
-1. *See the change.* Files the agent wrote reload when Neovim regains focus (=checktime=).
-   =<leader>gd= opens Diffview over the working tree; =]g= / =[g= walk the hunks and =gh=
-   previews one.
+1. *See edits live.* Unmodified buffers reload automatically while an agent edits behind
+   Neovim (=checktime= on focus and a quiet 2-second idle timer). Press =<leader>ad= to jump
+   straight to changed files, =<leader>gd= for a full Diffview, or =<leader>aw= to switch into
+   another T3 Code =git worktree=.
 2. *Check it.* =<leader>xx= lists diagnostics from the language servers. Neovim's own LSP keys
-   read the code: =K= hover, =<C-]>= definition, =grr= references. Builds and tests stay in the
-   terminal.
-3. *Answer the agent.* Select the lines you mean and send them: =<leader>ar= pastes a reference
-   (=@~/path/to/file lines 10-20=), =<leader>as= pastes the lines themselves as a fenced block. Nothing is
-   submitted: you finish the sentence and press Enter in the agent pane.
-4. *Read what it said.* =<leader>ac= copies the agent pane's screen and scrollback into a
-   scratch buffer, where you can search it and open the files it names with =gf=.
+   read the code: =K= hover, =<C-]>= definition, =grr= references; =]g= / =[g= walk git hunks
+   and =gh= previews one.
+3. *Answer the agent.* Press =<leader>ar= for a file/line reference (=@~/path/to/file lines 10-20=),
+   =<leader>as= for a fenced snippet, =<leader>ax= for current LSP/lint diagnostics, or
+   =<leader>ah= for the git hunk under the cursor. Nothing is auto-submitted: inside T3 Code it
+   copies to the clipboard for =Cmd+V=; inside Rex or tmux it pastes straight into the agent pane.
+4. *Read or tail terminal agents (Rex / tmux).* =<leader>ac= opens the linked agent pane's
+   screen and scrollback in a scratch buffer (where =gf= opens cited files); =<leader>am=
+   toggles live tailing (~1.5 s) while that split is visible and pauses automatically when hidden.
 5. *Keep or discard.* Stage with =gs= / =gS=, reset with =gx= / =gX=, commit from =<leader>gg=.
 
-** Agent bridge (Rex)
+** Agent bridge (T3 Code, Rex, and SSH/tmux)
 
-=lua/config/agent.lua= talks to the Rex terminal through its =rex= command. It is loaded only when
-=rex= is installed.
+=lua/config/agent.lua= auto-detects its delivery target in priority order, and =<leader>aa=
+lets you switch targets at any time:
 
-| Mode | Key          | Action                                                     |
-|------+--------------+------------------------------------------------------------|
-| n    | =<leader>aa= | Choose the agent pane (asked once, then remembered)        |
-| n    | =<leader>ar= | Send =@file= to the agent                                  |
-| x    | =<leader>ar= | Send =@file lines a-b= to the agent                        |
-| x    | =<leader>as= | Send the selected lines as a fenced code block             |
-| n    | =<leader>ac= | Show the agent pane's screen and scrollback in a buffer    |
+| Environment            | Default target         | Delivery mechanism                                         |
+|------------------------+------------------------+------------------------------------------------------------|
+| Inside T3 Code / local | Clipboard (T3 Code)    | Copies to =+= register with a =snacks.notifier= preview    |
+| Inside Rex             | Rex agent pane         | =rex send= (bracketed paste for multi-line) + =rex capture= |
+| Over SSH / tmux        | tmux pane or OSC 52    | =tmux load-buffer= / =paste-buffer -p= / =capture-pane=, or OSC 52 |
 
-The picker lists the panes of every Rex session, this session first and marked with =●=, each with
-the last line on its screen.
-Paths are full, with =~= for home (=@~/project/src/main.py=), because the agent resolves them
-from its own working directory. Multi-line text goes as a bracketed paste, so the agent does
-not submit at the first newline.
+| Mode | Key          | Action                                                               |
+|------+--------------+----------------------------------------------------------------------|
+| n    | =<leader>aa= | Choose target (Clipboard / T3 Code, Rex pane, or tmux pane)          |
+| n    | =<leader>ar= | Send/copy =@file= reference                                          |
+| x    | =<leader>ar= | Send/copy =@file lines a-b= reference                                |
+| x    | =<leader>as= | Send/copy selected lines as a fenced code block                      |
+| n/x  | =<leader>ax= | Send/copy LSP/lint diagnostics (buffer in normal, range in visual)   |
+| n    | =<leader>ah= | Send/copy the git hunk under cursor with path and line range         |
+| n    | =<leader>ad= | Pick agent-changed files (=git status= via =snacks.picker=)          |
+| n    | =<leader>aw= | Switch to another =git worktree= (e.g. parallel T3 Code thread)      |
+| n    | =<leader>ac= | Show linked Rex/tmux agent pane screen and scrollback                |
+| n    | =<leader>am= | Toggle live-tail monitor on the Rex/tmux capture split (dormant in T3) |
+
+When running in Rex or tmux, the picker lists panes across sessions (current session first,
+marked =●=) with the last line on each screen. Paths are full with =~= for home
+(=@~/project/src/main.py=) so agents in another working directory or worktree resolve them
+unambiguously. Over SSH without a local clipboard tool, Neovim 0.12's native OSC 52 copies
+straight back to your Mac clipboard.
 
 * Key Maps
 

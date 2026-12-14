@@ -6,7 +6,7 @@ return {
       delay = 0,
       icons = { mappings = true },
       spec = {
-        { "<leader>a", group = "agent (Rex)" },
+        { "<leader>a", group = "agent" },
         { "<leader>c", group = "code" },
       },
       plugins = {

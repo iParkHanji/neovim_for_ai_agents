@@ -11,6 +11,35 @@ autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
   end,
 })
 
+-- Reload files an agent writes while you read: every 2 s, and only in normal mode on an
+-- unmodified file buffer, check the unmodified file buffers. Modified buffers are never
+-- checked, so no reload prompt interrupts editing.
+local checktime_timer = vim.uv.new_timer()
+checktime_timer:start(
+  2000,
+  2000,
+  vim.schedule_wrap(function()
+    if vim.fn.mode() ~= "n" or vim.fn.getcmdwintype() ~= "" or vim.bo.buftype ~= "" or vim.bo.modified then
+      return
+    end
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      local bo = vim.bo[buf]
+      if vim.api.nvim_buf_is_loaded(buf) and bo.buftype == "" and not bo.modified then
+        if vim.api.nvim_buf_get_name(buf) ~= "" then
+          vim.cmd("silent! checktime " .. buf)
+        end
+      end
+    end
+  end)
+)
+autocmd("VimLeavePre", {
+  group = augroup("checktime_timer", { clear = true }),
+  callback = function()
+    checktime_timer:stop()
+    checktime_timer:close()
+  end,
+})
+
 -- Highlight yanked text
 autocmd("TextYankPost", {
   group = augroup("highlight_yank", { clear = true }),

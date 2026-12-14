@@ -63,6 +63,29 @@ opt.updatetime = 200
 
 -- Clipboard
 opt.clipboard = "unnamedplus"
+-- Over SSH, copy to the local clipboard with OSC 52. Reading the terminal's clipboard
+-- blocks until it answers (or not at all), so paste returns what Neovim last copied.
+if vim.env.SSH_TTY or vim.env.SSH_CONNECTION then
+  local osc52 = require("vim.ui.clipboard.osc52")
+  local last = {}
+  local function copy(reg)
+    local send = osc52.copy(reg)
+    return function(lines, regtype)
+      last[reg] = { lines, regtype }
+      send(lines)
+    end
+  end
+  local function paste(reg)
+    return function()
+      return last[reg] or { { "" }, "v" }
+    end
+  end
+  vim.g.clipboard = {
+    name = "OSC 52",
+    copy = { ["+"] = copy("+"), ["*"] = copy("*") },
+    paste = { ["+"] = paste("+"), ["*"] = paste("*") },
+  }
+end
 
 -- Completion
 opt.completeopt = "menu,menuone,noselect,popup"
