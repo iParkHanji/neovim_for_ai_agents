@@ -70,9 +70,9 @@ Whether you open Neovim *inside T3 Code's terminal drawer*, beside a terminal ag
 or over *SSH/tmux*, the review loop stays identical:
 
 1. *See edits live.* Unmodified buffers reload automatically while an agent edits behind
-   Neovim (=checktime= on focus and a quiet 2-second idle timer). Press =<leader>ad= to jump
-   straight to changed files, =<leader>gd= for a full Diffview, or =<leader>aw= to switch into
-   another T3 Code =git worktree=.
+   Neovim (native real-time =autoread= file watchers on Neovim 0.13+, and a quiet 2-second
+   idle =checktime= timer on 0.12). Press =<leader>ad= to jump straight to changed files,
+   =<leader>gd= for a full Diffview, or =<leader>aw= to switch into another T3 Code =git worktree=.
 2. *Check it.* =<leader>xx= lists diagnostics from the language servers. Neovim's own LSP keys
    read the code: =K= hover, =<C-]>= definition, =grr= references; =]g= / =[g= walk git hunks
    and =gh= previews one.
