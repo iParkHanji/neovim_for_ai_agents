@@ -5,7 +5,7 @@ Shared guidance for AI coding agents working in this repository.
 ## Current State
 
 - Plugin loader: lazy.nvim (no framework); 22 plugins pinned in `lazy-lock.json`
-- LSP: native `vim.lsp.config/enable` (Neovim 0.12), nvim-lspconfig for server defaults only.
+- LSP: native `vim.lsp.config/enable` (Neovim 0.12 or later; tested on 0.13), nvim-lspconfig for server defaults only.
   Servers come from the system package manager; there is no Mason.
 - Completion, commenting, formatting and pane navigation are native: no plugin for them
 - SQL workflow is `vim-dadbod` + `vim-dadbod-ui` + `vim-dadbod-completion` (no `sqls`)

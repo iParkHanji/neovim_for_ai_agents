@@ -11,7 +11,7 @@ return {
     event = { "BufReadPost", "BufNewFile" },
     build = ":TSUpdate",
     config = function()
-      -- New nvim-treesitter (main branch) — highlight/indent are native Neovim 0.12
+      -- New nvim-treesitter (main branch) — highlight/indent are native Neovim 0.12+
       require("nvim-treesitter").install({
         "bash", "c", "cpp", "fish", "html", "java",
         "javascript", "json", "lua", "kdl",

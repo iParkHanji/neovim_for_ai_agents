@@ -1,12 +1,12 @@
 * Neovim for AI agents
 
-A small Neovim 0.12 configuration for reviewing work that coding agents (Claude Code,
+A small Neovim configuration (0.12 or later, tested on 0.13) for reviewing work that coding agents (Claude Code,
 Codex, Antigravity, local models) do inside *T3 Code*, *Rex*, or over *SSH/tmux*. The
 agents write; Neovim is where you read the change, check it with LSP and Diffview, and
 send crisp feedback back. [[https://github.com/folke/lazy.nvim][lazy.nvim]] loads 22 plugins; LSP, completion,
 commenting, pane navigation, and the agent bridge are Neovim's own Lua.
 
-| Neovim     | 0.12+ (no framework; lazy.nvim loads the plugins)          |
+| Neovim     | 0.12 or later, tested on 0.13 (no framework; lazy.nvim loads the plugins) |
 | LSP        | Native =vim.lsp.config/enable= + nvim-lspconfig defaults   |
 | Completion | Native =vim.lsp.completion.enable=                        |
 | Formatting | =<leader>cf=: the language server, else a command per filetype |
@@ -18,7 +18,7 @@ commenting, pane navigation, and the agent bridge are Neovim's own Lua.
 
 ** Key Choices
 
-- *No framework* — LazyVim was replaced by hand-picked plugins and Neovim 0.12 built-ins.
+- *No framework* — LazyVim was replaced by hand-picked plugins and Neovim built-ins.
 - *Few language servers* — =lua_ls=, =pyright=, =rust_analyzer= and =texlab= (all from MacPorts),
   plus, when installed, =silverplate=, the author's prose checker (not released yet; opt-in per
   folder). The servers are for reading code;
@@ -112,7 +112,7 @@ lets you switch targets at any time:
 When running in Rex or tmux, the picker lists panes across sessions (current session first,
 marked =●=) with the last line on each screen. Paths are full with =~= for home
 (=@~/project/src/main.py=) so agents in another working directory or worktree resolve them
-unambiguously. Over SSH without a local clipboard tool, Neovim 0.12's native OSC 52 copies
+unambiguously. Over SSH without a local clipboard tool, Neovim's native OSC 52 copies
 straight back to your Mac clipboard.
 
 * Key Maps

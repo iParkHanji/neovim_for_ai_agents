@@ -1,4 +1,4 @@
--- Native Neovim 0.12 LSP configuration
+-- Native Neovim LSP configuration (0.12+)
 -- nvim-lspconfig provides cmd/filetypes/root_markers defaults.
 -- This file adds server-specific settings and enables the servers in use.
 --
