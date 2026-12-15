@@ -133,13 +133,3 @@ autocmd("FileType", {
     vim.keymap.set("n", "[h", function() jump_heading(false) end, { buffer = true, desc = "Prev heading" })
   end,
 })
-
--- Enable spell checking for prose filetypes
-autocmd("FileType", {
-  group = augroup("spell_prose", { clear = true }),
-  pattern = { "markdown", "text", "gitcommit", "org" },
-  callback = function()
-    vim.opt_local.spell = true
-    vim.opt_local.spelllang = { "en", "cjk" }
-  end,
-})

@@ -91,11 +91,6 @@ end
 opt.completeopt = "menu,menuone,noselect,popup"
 opt.wildmode = "longest:full,full"
 
--- Spelling
-opt.spell = false
-opt.spellfile = vim.fn.stdpath("config") .. "/spell/en.utf-8.add"
-opt.spelllang = { "en" }
-
 -- Session
 opt.sessionoptions = "buffers,curdir,tabpages,winsize,help,globals,skiprtp,folds"
 

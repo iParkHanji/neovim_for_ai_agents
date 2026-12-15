@@ -256,21 +256,6 @@ Unified heading navigation across org and markdown. Matches Emacs convention.
 | o/x  | iS  | Inner subtree from root  |
 | o/x  | aS  | Around subtree from root |
 
-** Spell Checking
-
-Spell checking is disabled globally and enabled for prose filetypes (markdown, text, gitcommit, org).
-Korean (Hangul) and other CJK characters are skipped via =spelllang = { "en", "cjk" }=.
-Personal dictionary is stored in =spell/en.utf-8.add=.
-
-| Mode | Key | Action                          |
-|------+-----+---------------------------------|
-| n    | zg  | Add word to personal dictionary |
-| n    | zw  | Mark word as wrong              |
-| n    | zug | Undo zg (remove good word)      |
-| n    | ]s  | Jump to next misspelled word    |
-| n    | [s  | Jump to previous misspelled     |
-| n    | z=  | Show spelling suggestions       |
-
 ** SQL and Oracle (reference)
 
 vim-dadbod-ui (=:DBUI=) runs queries through =sqlplus=. Connections come from the environment
