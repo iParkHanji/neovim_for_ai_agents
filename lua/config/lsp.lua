@@ -21,10 +21,10 @@ vim.lsp.config("lua_ls", {
 -- texlab: LaTeX. Shell is covered by shellcheck through nvim-lint (lint.lua).
 vim.lsp.enable({ "lua_ls", "pyright", "rust_analyzer", "texlab" })
 
--- silverplate: the author's prose checker (flags words a non-engineer reader would
--- stumble on; not released yet). Used only when installed, and only under a folder
--- that opts in (.silverplate.toml or .jargon-terms.csv in it or a parent);
--- workspace_required keeps it off everywhere else.
+-- silverplate (https://github.com/ie-on-ai/silverplate): the author's local word-list
+-- prose checker. Used only when on PATH, and only under a folder that opts in
+-- (.silverplate.toml or .jargon-terms.csv in it or a parent); workspace_required
+-- keeps it off everywhere else.
 if vim.fn.executable("silverplate") == 1 then
   vim.lsp.config("silverplate", {
     cmd = { "silverplate", "lsp" },

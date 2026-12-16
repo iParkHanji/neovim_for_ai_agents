@@ -20,10 +20,11 @@ commenting, pane navigation, and the agent bridge are Neovim's own Lua.
 
 - *No framework* — LazyVim was replaced by hand-picked plugins and Neovim built-ins.
 - *Few language servers* — =lua_ls=, =pyright=, =rust_analyzer= and =texlab= (all from MacPorts),
-  plus, when installed, =silverplate=, the author's prose checker (not released yet; opt-in per
-  folder). The servers are for reading code;
-  agents verify with compilers and tests in the terminal. No Mason: servers come from the
-  system package manager.
+  plus, when installed, [[https://github.com/ie-on-ai/silverplate][silverplate]], the author's
+  word-list prose checker for Korean and English drafts (opt-in per folder with
+  =.silverplate.toml= or =.jargon-terms.csv=). The code servers are for reading code; agents
+  verify with compilers and tests in the terminal. No Mason: servers come from the system
+  package manager.
 - *Native completion and commenting* — =vim.lsp.completion.enable()= with autotrigger, and
   the built-in =gc= operator. No nvim-cmp, no comment plugin.
 - *No formatter plugin* — =<leader>cf= asks the language server, else runs =shfmt=, =ruff format=
@@ -63,6 +64,11 @@ Language servers and tools come from the system: =lua-language-server=, =pyright
 =rust-analyzer=, =texlab=, =shellcheck=, =shfmt=, =ruff= (MacPorts on macOS). Java needs =jdtls=
 and a JDK 21 or newer. Neither Rex nor tmux is required: inside T3 Code or a plain terminal,
 the agent bridge defaults to the system clipboard (with built-in OSC 52 over SSH).
+
+Optional: [[https://github.com/ie-on-ai/silverplate][silverplate]] (=silverplate lsp=) checks
+Org, Markdown, HTML and plain-text files in folders that opt in. Put =silverplate= on =PATH=
+(a prebuilt binary from GitHub Releases, or =cargo install --path . --locked= from a clone) and
+add word lists as its README describes.
 
 * Working with agents
 
