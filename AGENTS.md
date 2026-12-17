@@ -23,15 +23,13 @@ Shared guidance for AI coding agents working in this repository.
   live-tail an agent pane (its timer runs only while tailing)
 - `lua/config/autocmds.lua`: autocmds, including `checktime` on focus and a quiet 2-second timer
   that reloads unmodified buffers an agent rewrote (normal mode only)
-- `bin/jdtls-java`: runs jdtls on a JDK 21+ (`ftplugin/java.lua` passes it as `--java-executable`)
 - `lua/plugins/*.lua`: plugin specs and overrides
 - `README.org`: user-facing docs and keymaps
 
 ## Validation Commands
 
 ```bash
-for f in init.lua lua/config/*.lua lua/plugins/*.lua ftplugin/*.lua; do luac -p "$f"; done
-bash -n bin/jdtls-java
+for f in init.lua lua/config/*.lua lua/plugins/*.lua; do luac -p "$f"; done
 nvim --headless "+checkhealth" "+qa"
 ```
 

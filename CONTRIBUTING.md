@@ -11,8 +11,7 @@ is tuned to one person's setup.
 - Check what you touched, and start Neovim once to confirm it loads without errors:
 
   ```bash
-  for f in init.lua lua/config/*.lua lua/plugins/*.lua ftplugin/*.lua; do luac -p "$f"; done
-  bash -n bin/jdtls-java
+  for f in init.lua lua/config/*.lua lua/plugins/*.lua; do luac -p "$f"; done
   nvim --headless "+checkhealth" "+qa"
   ```
 

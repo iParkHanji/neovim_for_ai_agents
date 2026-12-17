@@ -42,7 +42,7 @@ commenting, pane navigation, and the agent bridge are Neovim's own Lua.
 | Area         | Plugins                                                       |
 |--------------+---------------------------------------------------------------|
 | Loader       | lazy.nvim                                                     |
-| LSP          | nvim-lspconfig (server defaults), nvim-jdtls (Java), lazydev.nvim (Lua) |
+| LSP          | nvim-lspconfig (server defaults), intellij-lsp.nvim (Java/Kotlin), lazydev.nvim (Lua) |
 | Lint         | nvim-lint (=shellcheck=)                                      |
 | Tree-sitter  | nvim-treesitter (main branch), nvim-ts-autotag                |
 | Finding      | snacks.nvim, grug-far.nvim, trouble.nvim, todo-comments.nvim  |
@@ -61,8 +61,11 @@ nvim  # lazy.nvim installs the plugins pinned in lazy-lock.json on first run
 #+end_src
 
 Language servers and tools come from the system: =lua-language-server=, =pyright=,
-=rust-analyzer=, =texlab=, =shellcheck=, =shfmt=, =ruff= (MacPorts on macOS). Java needs =jdtls=
-and a JDK 21 or newer. Neither Rex nor tmux is required: inside T3 Code or a plain terminal,
+=rust-analyzer=, =texlab=, =shellcheck=, =shfmt=, =ruff= (MacPorts on macOS). Java and Kotlin
+use [[https://github.com/JetBrains/intellij-lsp.nvim][intellij-lsp.nvim]] (pre-alpha;
+lazy-loaded on =.java=/=.kt= files, auto-downloads the ~385 MB =intellij-server= bundle on
+first Java/Kotlin buffer, 30-day free trial then IntelliJ IDEA Ultimate, ~2 GB RAM).
+Neither Rex nor tmux is required: inside T3 Code or a plain terminal,
 the agent bridge defaults to the system clipboard (with built-in OSC 52 over SSH).
 
 Optional: [[https://github.com/ie-on-ai/silverplate][silverplate]] (=silverplate lsp=) checks
@@ -269,76 +272,26 @@ and no name or host is kept in this repository: every =<PREFIX>_USER=, =_PASS=, 
 =_SERVICE= set becomes a connection named after the prefix. Setup, Keychain storage and the
 SQLcl options are in [[file:docs/ops/database.md][docs/ops/database.md]].
 
-** Java (jdtls)
+** Java and Kotlin (intellij-lsp.nvim)
 
-jdtls (Eclipse JDT Language Server) is configured via =ftplugin/java.lua=, not through =vim.lsp.enable()=.
-This is the nvim-jdtls recommended approach because jdtls needs per-project workspace isolation and =start_or_attach()= semantics.
+=JetBrains/intellij-lsp.nvim= provides Java and Kotlin language intelligence via
+=intellij-server= (Gradle, Maven, Bazel, and JPS import, decompiler, intentions, and
+hierarchies).
 
-| Mode | Key          | Action           |
-|------+--------------+------------------|
-| n    | =<leader>jr= | Organize imports |
-
-The launcher is =jdtls= on =PATH= or the manual install under =~/.local/share/jdtls=.
-There is no debugger: the debug and test bundles came from Mason, which is gone.
-
-*** Which Java runs what
-
-jdtls itself needs JDK 21 or newer. =ftplugin/java.lua= gives the launcher =bin/jdtls-java= as its
-=--java-executable=; the script runs the first Java 21+ it finds in =$JAVA_HOME=, jenv, the usual
-JDK folders (=/Library/Java/JavaVirtualMachines=, MacPorts' =/opt/local/Library/Java/JavaVirtualMachines=,
-=/usr/lib/jvm=) and =PATH=. So jdtls starts even when your default =java= is older.
-
-| What           | Java        | Set by                                               |
-|----------------+-------------+------------------------------------------------------|
-| jdtls itself   | 21+         | =bin/jdtls-java=                                     |
-| Gradle import  | =JAVA_HOME= | =java.import.gradle.java.home=                       |
-| Compile target | per project | =sourceCompatibility= / =targetCompatibility= in =build.gradle= |
-
-=configuration.runtimes= declares JDK 21 at the MacPorts path on macOS, or at
-=/usr/lib/jvm/java-21-openjdk-amd64= on Linux, when that folder exists.
-
-*** Multi-module Gradle root detection
-For multi-module Gradle projects, =find_root= must find the *parent* root,
-not a child subproject's =build.gradle=. Consider this layout:
-#+begin_example
-my-project/            <- parent (has settings.gradle, gradlew, .git)
-  settings.gradle
-  gradlew
-  build.gradle
-  lib/
-  common/              <- child module
-    build.gradle
-    src/
-  module-a/            <- child module
-    build.gradle
-    src/
-  module-b/            <- child module
-    build.gradle
-    src/
-#+end_example
-
-When you open =module-a/src/Foo.java=, =find_root= walks upward.
-If =build.gradle= is in the marker list, it matches =module-a/build.gradle= first
-and jdtls only imports that single module — cross-module classes won't resolve.
-
-The fix is to split markers into two priority tiers:
-#+begin_src lua
--- Tier 1: top-level markers (finds my-project/, not module-a/)
-find_root({ "settings.gradle", "settings.gradle.kts", "gradlew", "mvnw", ".git" })
--- Tier 2: fallback for standalone single-module projects
-find_root({ "build.gradle", "build.gradle.kts", "pom.xml" })
-#+end_src
-Tier 1 skips past child =build.gradle= files and lands on the parent where
-=settings.gradle= lives. jdtls then imports the entire multi-module project
-with all submodule dependencies resolved.
-
-*** Troubleshooting
-- =:checkhealth vim.lsp= — check jdtls is attached and shows the correct root dir.
-- The LSP log, =~/.local/state/nvim/lsp.log= — look for Gradle import errors or JDK version complaints.
-- Workspace cache at =~/.cache/nvim/jdtls-workspaces/<project>/= — delete to force reimport.
-- If classes don't resolve after import, check the LSP log for
-  ="jdtls-java: no Java 21 or newer found"= (install a JDK 21+ or set =JAVA_HOME=) or
-  Gradle daemon failures (JDK mismatch).
+- *Lazy loading:* configured with =ft = { "java", "kotlin" }= so non-Java sessions and headless
+  checks never trigger the ~385 MB server download; opening a Java or Kotlin buffer loads the
+  plugin, downloads the bundle into =~/.local/share/nvim/intellij-lsp/server/= once, and
+  attaches open buffers via =attach_loaded_buffers()=.
+- *First run & license:* the first interactive Java/Kotlin session prompts once for region,
+  EULA acceptance, and telemetry, then offers activation via =:IntellijLspLicense= (30-day
+  free trial or JetBrains Account).
+- *Keymaps & overrides:* plugin keymaps are moved to =<localleader>= (=\=) so they do not
+  collide with =<leader>bn=/=<leader>bp= or visual =<leader>rr=; standard Neovim LSP keys
+  (=K=, =<C-]>=, =grr=, =gra=) work normally. =git=, =colorscheme=, =completeopt=, and
+  =run=/=test=/=debug= (which require =nvim-dap=) are disabled to keep Fugitive, Hanji, and
+  the minimal plugin set intact.
+- *Troubleshooting:* =:checkhealth intellij-lsp= (after opening a Java/Kotlin file),
+  =:IntellijLspOutput= (build import log), and =:IntellijLspClearCache=.
 
 * References
 
