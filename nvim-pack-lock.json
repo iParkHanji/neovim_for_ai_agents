@@ -1,0 +1,49 @@
+{
+  "plugins": {
+    "diffview.nvim": {
+      "rev": "4516612fe98ff56ae0415a259ff6361a89419b0a",
+      "src": "https://github.com/sindrets/diffview.nvim"
+    },
+    "gitsigns.nvim": {
+      "rev": "af9d944f1975414b5642cc189fb80af65f04d547",
+      "src": "https://github.com/lewis6991/gitsigns.nvim"
+    },
+    "intellij-lsp.nvim": {
+      "rev": "187e954049d53275ffa10036111684380f8d6b03",
+      "src": "https://github.com/JetBrains/intellij-lsp.nvim"
+    },
+    "mini.ai": {
+      "rev": "813d10a43d5d4eda4816e6a27eb6bf6250f75ea8",
+      "src": "https://github.com/echasnovski/mini.ai"
+    },
+    "mini.icons": {
+      "rev": "5d58117d176c133f4cb5585ec8cb3450881c89a0",
+      "src": "https://github.com/echasnovski/mini.icons"
+    },
+    "mini.pairs": {
+      "rev": "e332261859814c307e72458222070f84b6d6f4e8",
+      "src": "https://github.com/echasnovski/mini.pairs"
+    },
+    "nvim-treesitter": {
+      "rev": "194492ac65136f5ad94e1815624cc8c2c59851c1",
+      "src": "https://github.com/nvim-treesitter/nvim-treesitter",
+      "version": "'main'"
+    },
+    "orgmode": {
+      "rev": "65eed3046dd599f20392bc8b1ec87e98f2eb492c",
+      "src": "https://github.com/nvim-orgmode/orgmode"
+    },
+    "snacks.nvim": {
+      "rev": "c3c86b1f7bd0b5da81f04d6a36b137ae50f2f44e",
+      "src": "https://github.com/folke/snacks.nvim"
+    },
+    "vim-fugitive": {
+      "rev": "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0",
+      "src": "https://github.com/tpope/vim-fugitive"
+    },
+    "which-key.nvim": {
+      "rev": "3aab2147e74890957785941f0c1ad87d0a44c15a",
+      "src": "https://github.com/folke/which-key.nvim"
+    }
+  }
+}

@@ -4,18 +4,18 @@ Shared guidance for AI coding agents working in this repository.
 
 ## Current State
 
-- Plugin loader: lazy.nvim (no framework); 22 plugins pinned in `lazy-lock.json`
-- LSP: native `vim.lsp.config/enable` (Neovim 0.12 or later; tested on 0.13), nvim-lspconfig for server defaults only.
-  Servers come from the system package manager; there is no Mason.
-- Completion, commenting, formatting and pane navigation are native: no plugin for them
-- SQL workflow is `vim-dadbod` + `vim-dadbod-ui` + `vim-dadbod-completion` (no `sqls`)
-- DAP/test extras were removed to keep plugin dependencies small
+- Plugin loader: built-in `vim.pack` (`nvim-pack-lock.json`); 12 plugins (11 GitHub plugins tracked in `nvim-pack-lock.json` plus local/GitHub `hanji`)
+- LSP: native `vim.lsp.config/enable` in `lua/config/lsp.lua` (Neovim 0.12 or later; tested on 0.13); no server-defaults plugin and no Mason. Servers come from the system package manager.
+- Completion, linting (`shellcheck` via `vim.system()`), commenting, formatting, PNG preview (`vim.ui.img` + `vim.net.request`), UI2 messages, undo tree (`nvim.undotree`), and pane navigation are native
+- No SQL database plugin or removed DAP/test extras; do not re-add them unless explicitly requested
 
 ## Key Files
 
-- `init.lua`: loads the modules under `lua/config/`
-- `lua/config/lazy.lua`: lazy.nvim bootstrap and plugin spec loader (update checker off)
-- `lua/config/lsp.lua`: native LSP server configs and LspAttach autocmd
+- `init.lua`: enables `vim._core.ui2` and loads `config/*` modules
+- `lua/config/pack.lua`: `PackChanged` hook (`TSUpdate`), `vim.pack.add` declarations, and `lua/plugins/*.lua` requires
+- `lua/config/lsp.lua`: native LSP server configs (`lua_ls`, `pyright`, `rust_analyzer`, `texlab`, optional `silverplate`) and `LspAttach` autocmd
+- `lua/config/lint.lua`: async `shellcheck` linter via `vim.system()` and `vim.diagnostic.set()`
+- `lua/config/image.lua`: native Neovim 0.13 PNG preview (`<leader>ip` / `<leader>ix`) for Markdown and Org links
 - `lua/config/navigate.lua`: C-h/j/k/l across windows, tmux panes and Rex blocks
 - `lua/config/format.lua`: `<leader>cf` through the language server or a formatter command
 - `lua/config/agent.lua`: the agent bridge (`<leader>a`), target T3 Code (clipboard) > Rex > tmux:
@@ -23,7 +23,7 @@ Shared guidance for AI coding agents working in this repository.
   live-tail an agent pane (its timer runs only while tailing)
 - `lua/config/autocmds.lua`: autocmds, including `checktime` on focus and a quiet 2-second timer
   that reloads unmodified buffers an agent rewrote (normal mode only)
-- `lua/plugins/*.lua`: plugin specs and overrides
+- `lua/plugins/*.lua`: setup modules loaded by `lua/config/pack.lua` (`intellij.lua` defers `intellij-lsp.nvim` until `FileType java,kotlin`)
 - `README.org`: user-facing docs and keymaps
 
 ## Validation Commands
@@ -35,10 +35,7 @@ nvim --headless "+checkhealth" "+qa"
 
 ## Editing Rules
 
-- Keep plugin minimization as a project goal; prefer a few lines of Lua over a new plugin.
-- Do not re-enable removed extras (`dap.*`, `test.*`) unless explicitly requested.
-- For SQL, keep the dadbod workflow; do not reintroduce `sqls` by default.
-- No hostnames, connection names, credentials, work material or paths to private files in
-  this repository: database connections come from the environment. A local checkout of a
-  public plugin is fine when the spec falls back to its public source (`lua/plugins/theme.lua`).
+- Keep plugin minimization as a project goal; prefer built-in Neovim 0.13 APIs and a few lines of Lua over a new plugin.
+- Do not reintroduce replaced plugins (`nvim-lspconfig`, `nvim-lint`, `trouble.nvim`, `todo-comments.nvim`, `grug-far.nvim`, `lazydev.nvim`, `nvim-ts-autotag`, `vim-dadbod*`, `dap.*`, `test.*`) unless explicitly requested.
+- No hostnames, connection names, credentials, work material or paths to private files in this repository. A local checkout of a public plugin is fine when `lua/plugins/theme.lua` falls back to its public source.
 - Update `README.org` when keymaps or workflow docs change.

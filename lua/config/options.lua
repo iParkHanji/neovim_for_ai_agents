@@ -1,6 +1,11 @@
--- Leader keys (must be set before lazy.nvim loads)
+-- Leader keys (must be set before plugins load)
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
+
+-- Disable legacy built-in plugins unused in this setup
+for _, plugin in ipairs({ "gzip", "netrw", "netrwPlugin", "tarPlugin", "tohtml", "tutor", "zipPlugin" }) do
+  vim.g["loaded_" .. plugin] = 1
+end
 
 -- Disable markdown recommended style (overrides shiftwidth in md files)
 vim.g.markdown_recommended_style = 0

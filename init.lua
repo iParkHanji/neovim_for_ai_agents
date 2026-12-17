@@ -1,9 +1,14 @@
--- Bootstrap lazy.nvim and load config
+-- Load options, experimental ui2, built-in vim.pack plugins, and native modules
 require("config.options")
-require("config.lazy")
+pcall(function()
+  require("vim._core.ui2").enable()
+end)
+require("config.pack")
 require("config.autocmds")
 require("config.keymaps")
 require("config.navigate")
 require("config.format")
+require("config.lint")
+require("config.image")
 require("config.agent")
 require("config.lsp")

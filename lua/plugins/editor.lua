@@ -1,13 +1,35 @@
-return {
-  {
-    "folke/which-key.nvim",
-    event = "VeryLazy",
-    opts = {
+local icons = require("mini.icons")
+icons.setup()
+icons.mock_nvim_web_devicons()
+
+vim.api.nvim_create_autocmd("BufReadPre", {
+  group = vim.api.nvim_create_augroup("mini_ai_setup", { clear = true }),
+  once = true,
+  callback = function()
+    require("mini.ai").setup()
+  end,
+})
+
+vim.api.nvim_create_autocmd("InsertEnter", {
+  group = vim.api.nvim_create_augroup("mini_pairs_setup", { clear = true }),
+  once = true,
+  callback = function()
+    require("mini.pairs").setup()
+  end,
+})
+
+vim.api.nvim_create_autocmd("VimEnter", {
+  group = vim.api.nvim_create_augroup("which_key_setup", { clear = true }),
+  once = true,
+  callback = function()
+    require("which-key").setup({
       delay = 0,
       icons = { mappings = true },
       spec = {
         { "<leader>a", group = "agent" },
         { "<leader>c", group = "code" },
+        { "<leader>i", group = "image" },
+        { "<leader>x", group = "diagnostics/lists" },
       },
       plugins = {
         marks = true,
@@ -23,27 +45,6 @@ return {
           g = true,
         },
       },
-    },
-  },
-  {
-    "echasnovski/mini.ai",
-    event = "VeryLazy",
-    opts = {},
-  },
-  {
-    "echasnovski/mini.pairs",
-    event = "InsertEnter",
-    opts = {},
-  },
-  {
-    "echasnovski/mini.icons",
-    lazy = false,
-    opts = {},
-    init = function()
-      package.preload["nvim-web-devicons"] = function()
-        require("mini.icons").mock_nvim_web_devicons()
-        return package.loaded["nvim-web-devicons"]
-      end
-    end,
-  },
-}
+    })
+  end,
+})

@@ -1,24 +1,90 @@
 -- Native Neovim LSP configuration (0.12+)
--- nvim-lspconfig provides cmd/filetypes/root_markers defaults.
--- This file adds server-specific settings and enables the servers in use.
+-- All server definitions live here without nvim-lspconfig or lazydev.nvim.
 --
 -- Only languages actually read in the editor get a server. Agents verify with
 -- compilers, tests and linters in the terminal, so the editor's servers are for
 -- reading code: go to definition, references, hover, diagnostics.
 -- Servers come from the system package manager (MacPorts on macOS); there is no Mason.
 
--- Server-specific settings (override defaults from nvim-lspconfig)
 vim.lsp.config("lua_ls", {
+  cmd = { "lua-language-server" },
+  filetypes = { "lua" },
+  root_markers = {
+    { ".emmyrc.json", ".luarc.json", ".luarc.jsonc" },
+    { ".luacheckrc", ".stylua.toml", "stylua.toml", "selene.toml", "selene.yml" },
+    { ".git" },
+  },
+  on_init = function(client)
+    if client.workspace_folders then
+      local path = client.workspace_folders[1].name
+      if
+        path ~= vim.fn.stdpath("config")
+        and (vim.uv.fs_stat(path .. "/.luarc.json") or vim.uv.fs_stat(path .. "/.luarc.jsonc"))
+      then
+        return
+      end
+    end
+    client.config.settings = client.config.settings or {}
+    client.config.settings.Lua = vim.tbl_deep_extend("force", client.config.settings.Lua or {}, {
+      runtime = {
+        version = "LuaJIT",
+        path = { "lua/?.lua", "lua/?/init.lua" },
+      },
+      workspace = {
+        checkThirdParty = false,
+        library = { vim.env.VIMRUNTIME },
+      },
+    })
+  end,
   settings = {
     Lua = {
       workspace = { checkThirdParty = false },
       telemetry = { enable = false },
+      hint = { enable = true, semicolon = "Disable" },
     },
   },
 })
 
+vim.lsp.config("pyright", {
+  cmd = { "pyright-langserver", "--stdio" },
+  filetypes = { "python" },
+  root_markers = {
+    "pyrightconfig.json",
+    "pyproject.toml",
+    "setup.py",
+    "setup.cfg",
+    "requirements.txt",
+    "Pipfile",
+    ".git",
+  },
+  settings = {
+    pyright = {
+      disableTaggedHints = true,
+    },
+    python = {
+      analysis = {
+        autoSearchPaths = true,
+        useLibraryCodeForTypes = true,
+        diagnosticMode = "openFilesOnly",
+      },
+    },
+  },
+})
+
+vim.lsp.config("rust_analyzer", {
+  cmd = { "rust-analyzer" },
+  filetypes = { "rust" },
+  root_markers = { "Cargo.toml", "rust-project.json", ".git" },
+})
+
+vim.lsp.config("texlab", {
+  cmd = { "texlab" },
+  filetypes = { "tex", "plaintex", "bib" },
+  root_markers = { ".latexmkrc", "latexmkrc", ".texlabroot", "texlabroot", "Tectonic.toml", ".git" },
+})
+
 -- lua_ls: the Neovim config itself; pyright: Python; rust_analyzer: Rust;
--- texlab: LaTeX. Shell is covered by shellcheck through nvim-lint (lint.lua).
+-- texlab: LaTeX. Shell is covered by native shellcheck integration (lint.lua).
 vim.lsp.enable({ "lua_ls", "pyright", "rust_analyzer", "texlab" })
 
 -- silverplate (https://github.com/ie-on-ai/silverplate): the author's local word-list

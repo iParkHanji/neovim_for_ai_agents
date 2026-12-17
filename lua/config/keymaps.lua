@@ -29,3 +29,33 @@ vim.keymap.set("v", "<C-s>", "<cmd>sort<CR>") -- Sort highlighted text in visual
 vim.keymap.set("v", "<leader>rr", '"hy:%s/<C-r>h//g<left><left>') -- Replace all instances of highlighted words
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv") -- Move current line down
 vim.keymap.set("v", "K", ":m '>-2<CR>gv=gv") -- Move current line up
+
+-- Built-in diagnostics, lists, TODO search, and undo tree
+vim.keymap.set("n", "<leader>xx", function() vim.diagnostic.setqflist() end, { desc = "Diagnostics (quickfix)" })
+vim.keymap.set("n", "<leader>xX", function() vim.diagnostic.setloclist() end, { desc = "Buffer diagnostics (loclist)" })
+vim.keymap.set("n", "<leader>xq", function()
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if vim.bo[vim.api.nvim_win_get_buf(win)].buftype == "quickfix" and vim.fn.getwininfo(win)[1].loclist == 0 then
+      vim.cmd("cclose")
+      return
+    end
+  end
+  vim.cmd("copen")
+end, { desc = "Quickfix list toggle" })
+vim.keymap.set("n", "<leader>xl", function()
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    local info = vim.fn.getwininfo(win)[1]
+    if info and info.loclist == 1 then
+      vim.cmd("lclose")
+      return
+    end
+  end
+  pcall(vim.cmd, "lopen")
+end, { desc = "Location list toggle" })
+vim.keymap.set("n", "<leader>xt", function()
+  require("snacks").picker.grep({ search = "TODO|FIXME|HACK" })
+end, { desc = "TODOs (grep)" })
+vim.keymap.set("n", "<leader>u", function()
+  vim.cmd.packadd("nvim.undotree")
+  require("undotree").open()
+end, { desc = "Undo tree" })
