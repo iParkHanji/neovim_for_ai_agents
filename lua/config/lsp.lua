@@ -106,7 +106,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("native_lsp", { clear = true }),
   callback = function(args)
     local client = vim.lsp.get_client_by_id(args.data.client_id)
-    if not client or client.name == "intellij" then
+    if not client then
       return
     end
     -- Native completion with autotrigger

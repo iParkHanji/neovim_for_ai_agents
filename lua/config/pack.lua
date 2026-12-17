@@ -27,10 +27,10 @@ vim.pack.add({
   "https://github.com/echasnovski/mini.pairs",
 }, { confirm = false })
 
--- Keep installed and lockfile-tracked, but load only on Java/Kotlin filetypes so
--- non-Java sessions and headless runs do not trigger the ~385 MB server download.
+-- Install and track nvim-jdtls without loading on startup; ftplugin/java.lua
+-- calls :packadd nvim-jdtls lazily when a Java buffer opens.
 vim.pack.add({
-  "https://github.com/JetBrains/intellij-lsp.nvim",
+  "https://github.com/mfussenegger/nvim-jdtls",
 }, {
   load = function() end,
   confirm = false,
@@ -42,4 +42,3 @@ require("plugins.snacks")
 require("plugins.git")
 require("plugins.tree-sitter")
 require("plugins.orgmode")
-require("plugins.intellij")
