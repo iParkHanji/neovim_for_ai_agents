@@ -85,10 +85,10 @@ or over *SSH/tmux*, the review loop stays identical:
    Neovim (native real-time =autoread= file watchers on Neovim 0.13+, and a quiet 2-second
    idle =checktime= timer on 0.12). Press =<leader>ad= to jump straight to changed files,
    =<leader>gd= for a full Diffview, or =<leader>aw= to switch into another T3 Code =git worktree=.
-2. *Check it.* =<leader>xx= sends diagnostics to the quickfix list (or =<leader>xX= for the
-   current buffer's location list; =<leader>xq= / =<leader>xl= toggle the lists). Neovim's own
-   LSP keys read the code: =K= hover, =<C-]>= definition, =grr= references; =]g= / =[g= walk git
-   hunks and =gh= previews one.
+2. *Check it.* Diagnostics show inline on each line, and =<leader>xx= / =<leader>xX= open
+   the fuzzy diagnostics picker via =snacks.picker= (with =<leader>xq= / =<leader>xl= for
+   quickfix / location lists). Neovim's own LSP keys read the code: =K= hover, =<C-]>=
+   definition, =grr= references; =]g= / =[g= walk git hunks and =gh= previews one.
 3. *Answer the agent.* Press =<leader>ar= for a file/line reference (=@~/path/to/file lines 10-20=),
    =<leader>as= for a fenced snippet, =<leader>ax= for current LSP/lint diagnostics, or
    =<leader>ah= for the git hunk under the cursor. Nothing is auto-submitted: inside T3 Code it
@@ -163,15 +163,15 @@ usual =is_vim= bindings in =tmux.conf=; Rex moves between its blocks with its ow
 | n    | =<leader>cf= | Format the buffer (language server, else shfmt / ruff / sqlfluff) |
 | n/x  | =gc= / =gcc= | Comment (built in)                                      |
 
-** Diagnostics & Lists (built-in quickfix / snacks)
+** Diagnostics & Lists (snacks / quickfix)
 
-| Mode | Key          | Action                           |
-|------+--------------+----------------------------------|
-| n    | =<leader>xx= | Diagnostics (quickfix)           |
-| n    | =<leader>xX= | Buffer diagnostics (loclist)     |
-| n    | =<leader>xq= | Quickfix list toggle             |
-| n    | =<leader>xl= | Location list toggle             |
-| n    | =<leader>xt= | TODOs (snacks grep)              |
+| Mode | Key          | Action                        |
+|------+--------------+-------------------------------|
+| n    | =<leader>xx= | Diagnostics (snacks)          |
+| n    | =<leader>xX= | Buffer diagnostics (snacks)   |
+| n    | =<leader>xq= | Quickfix list toggle          |
+| n    | =<leader>xl= | Location list toggle          |
+| n    | =<leader>xt= | TODOs (snacks grep)           |
 
 ** Search & Replace
 

@@ -30,9 +30,9 @@ vim.keymap.set("v", "<leader>rr", '"hy:%s/<C-r>h//g<left><left>') -- Replace all
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv") -- Move current line down
 vim.keymap.set("v", "K", ":m '>-2<CR>gv=gv") -- Move current line up
 
--- Built-in diagnostics, lists, TODO search, and undo tree
-vim.keymap.set("n", "<leader>xx", function() vim.diagnostic.setqflist() end, { desc = "Diagnostics (quickfix)" })
-vim.keymap.set("n", "<leader>xX", function() vim.diagnostic.setloclist() end, { desc = "Buffer diagnostics (loclist)" })
+-- Diagnostics, lists, TODO search, and undo tree
+vim.keymap.set("n", "<leader>xx", function() require("snacks").picker.diagnostics() end, { desc = "Diagnostics (snacks)" })
+vim.keymap.set("n", "<leader>xX", function() require("snacks").picker.diagnostics_buffer() end, { desc = "Buffer diagnostics (snacks)" })
 vim.keymap.set("n", "<leader>xq", function()
   for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
     if vim.bo[vim.api.nvim_win_get_buf(win)].buftype == "quickfix" and vim.fn.getwininfo(win)[1].loclist == 0 then

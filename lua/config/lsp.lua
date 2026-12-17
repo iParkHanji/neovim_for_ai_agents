@@ -101,6 +101,12 @@ if vim.fn.executable("silverplate") == 1 then
   vim.lsp.enable("silverplate")
 end
 
+-- Inline diagnostic text sorted by severity (errors first)
+vim.diagnostic.config({
+  virtual_text = true,
+  severity_sort = true,
+})
+
 -- Global LspAttach — native completion + inlay hints
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("native_lsp", { clear = true }),
