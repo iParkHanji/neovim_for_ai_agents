@@ -42,6 +42,14 @@ local config = {
     workspace_dir,
   },
   root_dir = root_dir,
+  handlers = {
+    -- jdtls reports each startup step; with cmdheight=0 they open the message pager. Show errors only.
+    ["language/status"] = function(_, result)
+      if result and result.type == "Error" then
+        vim.notify(result.message, vim.log.levels.ERROR)
+      end
+    end,
+  },
   settings = {
     java = {
       import = {
