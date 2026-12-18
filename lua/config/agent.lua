@@ -1,10 +1,13 @@
 -- Agent bridge: hand code to an agent (Claude Code, Codex, a local model) and read its
--- screen back. The target is found in priority order T3 Code > Rex > SSH/tmux:
+-- screen back. The target is found in priority order Rex > tmux > T3 Code > clipboard:
 --   Rex pane      inside Rex ($REX_BLOCK and `rex` installed)
 --   tmux pane     inside tmux ($TMUX and `tmux` installed)
---   clipboard     everywhere else, e.g. T3 Code's terminal: paste with Cmd+V
--- Text is never submitted: you press Enter in the agent's prompt.
---   <leader>aa  choose the target (clipboard, a Rex pane or a tmux pane)
+--   T3 thread     inside T3 Code ($T3CODE_THREAD_ID and `t3` installed): this project's threads
+--   clipboard     everywhere else: paste with Cmd+V
+-- Rex, tmux and the clipboard never submit: you press Enter in the agent's prompt.
+-- A T3 thread is the exception: `t3 thread send` submits the text as its next turn
+-- (a busy thread queues it).
+--   <leader>aa  choose the target (clipboard, a Rex pane, a tmux pane or a T3 thread)
 --   <leader>ar  send a reference: @file, plus the selected lines in visual mode
 --   <leader>as  send the selected lines as a fenced code block (visual mode)
 --   <leader>ax  send diagnostics: the buffer's, or those on the selected lines
@@ -47,6 +50,8 @@ function M.auto_kind()
     return "rex"
   elseif vim.env.TMUX and vim.fn.executable("tmux") == 1 then
     return "tmux"
+  elseif vim.env.T3CODE_THREAD_ID and vim.fn.executable("t3") == 1 then
+    return "t3"
   end
   return "clipboard"
 end
@@ -108,13 +113,37 @@ local function tmux_panes()
   return vim.list_extend(first, rest)
 end
 
+-- This project's T3 Code threads, this one first. Neovim usually runs in the terminal
+-- drawer of the thread whose agent made the change, so that thread is a target too.
+local function t3_threads()
+  if vim.fn.executable("t3") ~= 1 then
+    return {}
+  end
+  local root = vim.fs.root(0, ".git") or vim.uv.cwd()
+  local threads = decode(run({ "t3", "thread", "list", "--json", "--project", root }, nil, true))
+  local first, rest = {}, {}
+  for _, th in ipairs(threads) do
+    local here = th.threadId == vim.env.T3CODE_THREAD_ID
+    table.insert(here and first or rest, {
+      kind = "t3",
+      id = th.threadId,
+      here = here,
+      label = "T3 " .. (th.title or ""):sub(1, 34),
+      last = string.format("%s %s", th.status or "", th.model or ""),
+    })
+  end
+  return vim.list_slice(vim.list_extend(first, rest), 1, 15)
+end
+
 local function panes(kind)
   if kind == "rex" then
     return rex_panes()
   elseif kind == "tmux" then
     return tmux_panes()
+  elseif kind == "t3" then
+    return t3_threads()
   end
-  return vim.list_extend(rex_panes(), tmux_panes())
+  return vim.list_extend(vim.list_extend(rex_panes(), tmux_panes()), t3_threads())
 end
 
 local function pick(on_pick, items)
@@ -158,7 +187,13 @@ local function deliver(target, text)
     return
   end
   local ok
-  if target.kind == "rex" then
+  if target.kind == "t3" then
+    -- Unlike the panes, this submits: the thread takes it as its next turn.
+    ok = run({ "t3", "thread", "send", target.id, "-" }, text)
+    if ok then
+      vim.notify("Sent to " .. target.label)
+    end
+  elseif target.kind == "rex" then
     -- Bracketed paste, so the agent takes newlines as text and does not submit.
     local body = text:find("\n") and ("\27[200~" .. text .. "\27[201~") or text
     ok = run({ "rex", "send", "-s", target.id, "-b", target.id }, body)
@@ -362,6 +397,8 @@ end
 local function capture_cmd(target)
   if target.kind == "rex" then
     return { "rex", "capture", "-s", target.id, "-b", target.id, "--trim" }
+  elseif target.kind == "t3" then
+    return { "t3", "thread", "show", target.id, "--messages", "8" }
   end
   return { "tmux", "capture-pane", "-p", "-J", "-S", "-2000", "-t", target.id }
 end
@@ -395,7 +432,7 @@ end
 local function pane_target(fn)
   with_target(function(target)
     if target.kind == "clipboard" then
-      vim.notify("Capture needs a Rex or tmux pane: choose one with <leader>aa", vim.log.levels.WARN)
+      vim.notify("Capture needs a Rex pane, tmux pane or T3 thread: choose one with <leader>aa", vim.log.levels.WARN)
       return
     end
     fn(target)
