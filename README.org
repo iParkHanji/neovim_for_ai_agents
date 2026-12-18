@@ -100,6 +100,19 @@ or over *SSH/tmux*, the review loop stays identical:
    toggles live tailing (~1.5 s) while that split is visible and pauses automatically when hidden.
 5. *Keep or discard.* Stage with =gs= / =gS=, reset with =gx= / =gX=, commit from =<leader>gg=.
 
+** Example: send one hunk back with a note
+
+The agent has rewritten a function and you dislike one change.
+
+1. Walk the changes with =]g= / =[g= (=gh= previews one) until the cursor is on the hunk.
+2. Press =<leader>ah=. With a T3 thread as the target, Neovim asks =Message to <thread>:=; type
+   =this drops the null check, please restore it=.
+3. The thread receives your sentence followed by the hunk as a fenced =diff= with its file path and
+   line range, and answers as its next turn. =<leader>ac= reads the reply back without leaving Neovim.
+
+With Rex, tmux or the clipboard the hunk is only pasted: you write the sentence in the agent's prompt
+and press Enter yourself.
+
 ** Agent bridge (T3 Code, Rex, and SSH/tmux)
 
 =lua/config/agent.lua= auto-detects its delivery target in priority order, and =<leader>aa=
