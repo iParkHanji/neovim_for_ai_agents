@@ -188,11 +188,20 @@ local function deliver(target, text)
   end
   local ok
   if target.kind == "t3" then
-    -- Unlike the panes, this submits: the thread takes it as its next turn.
-    ok = run({ "t3", "thread", "send", target.id, "-" }, text)
-    if ok then
-      vim.notify("Sent to " .. target.label)
-    end
+    -- Unlike the panes, this submits: the thread takes it as its next turn. The text is a
+    -- fragment such as a file reference, so ask for the instruction that goes with it;
+    -- an empty note cancels.
+    vim.ui.input({ prompt = "Message to " .. target.label .. ": " }, function(note)
+      note = vim.trim(note or "")
+      if note == "" then
+        vim.notify("Not sent: no message")
+      elseif run({ "t3", "thread", "send", target.id, "-" }, note .. "\n\n" .. text) then
+        vim.notify("Sent to " .. target.label)
+      else
+        vim.g.agent_target = nil -- the thread is gone; ask again next time
+      end
+    end)
+    return
   elseif target.kind == "rex" then
     -- Bracketed paste, so the agent takes newlines as text and does not submit.
     local body = text:find("\n") and ("\27[200~" .. text .. "\27[201~") or text
