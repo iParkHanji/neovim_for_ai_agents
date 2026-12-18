@@ -358,6 +358,18 @@ with all submodule dependencies resolved.
   ="jdtls-java: no Java 21 or newer found"= (install a JDK 21+ or set =JAVA_HOME=) or
   Gradle daemon failures (JDK mismatch).
 
+* Key checks
+
+=tests/keys.lua= lints the keys people press without thinking. It fails if one =Esc= or =Ctrl-c=
+no longer cancels an input prompt (such as the agent message), if an agent key (=<leader>a…=) is
+missing or duplicated, or if =<Esc>= in normal mode is taken over. Run it from the repository root:
+
+#+begin_src sh
+nvim --headless -c 'luafile tests/keys.lua'
+#+end_src
+
+It prints =key checks passed= and exits 0, or lists what broke and exits 1.
+
 * References
 
 - [[https://neovim.io/doc/user/pack/][Neovim vim.pack docs]] — built-in plugin manager
