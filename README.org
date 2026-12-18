@@ -93,7 +93,7 @@ or over *SSH/tmux*, the review loop stays identical:
 3. *Answer the agent.* Press =<leader>ar= for a file/line reference (=@~/path/to/file lines 10-20=),
    =<leader>as= for a fenced snippet, =<leader>ax= for current LSP/lint diagnostics, or
    =<leader>ah= for the git hunk under the cursor. Rex, tmux and the clipboard submit nothing: you press
-   Enter in the agent's prompt. A T3 thread target asks for a one-line message (empty cancels) and
+   Enter in the agent's prompt. A T3 thread target asks for a one-line message (=<Esc>=, =<C-c>= or an empty line cancels) and
    submits it with the text as that thread's next turn.
 4. *Read or tail terminal agents (Rex / tmux).* =<leader>ac= opens the linked agent pane's
    screen and scrollback in a scratch buffer (where =gf= opens cited files); =<leader>am=

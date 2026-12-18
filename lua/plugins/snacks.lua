@@ -9,7 +9,17 @@ require("snacks").setup({
   notifier = { enabled = true },
   bigfile = { enabled = true },
   statuscolumn = { enabled = true },
-  input = { enabled = true },
+  input = {
+    enabled = true,
+    -- One <Esc> or <C-c> cancels a prompt such as the agent message; the default
+    -- leaves insert mode first and needs a second <Esc>.
+    win = {
+      keys = {
+        i_esc = { "<esc>", { "cmp_close", "cancel" }, mode = "i", expr = true },
+        i_cc = { "<c-c>", "cancel", mode = { "i", "n" } },
+      },
+    },
+  },
   scroll = { enabled = false },
 })
 
