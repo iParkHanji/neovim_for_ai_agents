@@ -8,11 +8,10 @@ is tuned to one person's setup.
 
 - Keep changes small and focused; one topic per pull request.
 - Keep the plugin count small: a few lines of Lua beat a new plugin.
-- Check what you touched, and start Neovim once to confirm it loads without errors:
+- Run the config linter after any change to confirm zero LuaLS warnings, passing key checks, and clean headless startup:
 
   ```bash
-  for f in init.lua lua/config/*.lua lua/plugins/*.lua ftplugin/*.lua; do luac -p "$f"; done
-  bash -n bin/jdtls-java
+  ./tests/check.sh
   nvim --headless "+checkhealth" "+qa"
   ```
 

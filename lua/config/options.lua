@@ -17,64 +17,64 @@ end
 -- Disable markdown recommended style (overrides shiftwidth in md files)
 vim.g.markdown_recommended_style = 0
 
-local opt = vim.opt
+local o = vim.o
 
 -- Appearance
-opt.cursorline = true
-opt.number = true
-opt.relativenumber = true
-opt.signcolumn = "yes"
-opt.showmode = false
-opt.showcmd = true
-opt.cmdheight = 0
-vim.o.showcmdloc = "statusline"
-opt.termguicolors = true
-opt.list = true
-opt.wrap = false
-opt.linebreak = true
-opt.laststatus = 3
-opt.pumheight = 10
-opt.smoothscroll = true
-opt.conceallevel = 2
+o.cursorline = true
+o.number = true
+o.relativenumber = true
+o.signcolumn = "yes"
+o.showmode = false
+o.showcmd = true
+o.cmdheight = 0
+o.showcmdloc = "statusline"
+o.termguicolors = true
+o.list = true
+o.wrap = false
+o.linebreak = true
+o.laststatus = 3
+o.pumheight = 10
+o.smoothscroll = true
+o.conceallevel = 2
 
 -- Editing
-opt.expandtab = true
-opt.shiftwidth = 2
-opt.tabstop = 2
-opt.shiftround = true
-opt.smartindent = true
-opt.formatoptions:append("r")
-opt.virtualedit = "block"
+o.expandtab = true
+o.shiftwidth = 2
+o.tabstop = 2
+o.shiftround = true
+o.smartindent = true
+vim.opt.formatoptions:append("r")
+o.virtualedit = "block"
 
 -- Search
-opt.ignorecase = true
-opt.smartcase = true
-opt.inccommand = "split"
-opt.grepprg = "rg --vimgrep"
-opt.grepformat = "%f:%l:%c:%m"
+o.ignorecase = true
+o.smartcase = true
+o.inccommand = "split"
+o.grepprg = "rg --vimgrep"
+o.grepformat = "%f:%l:%c:%m"
 
 -- Windows
-opt.splitbelow = true
-opt.splitright = true
-opt.splitkeep = "cursor"
-opt.winminwidth = 5
-opt.scrolloff = 10
-opt.sidescrolloff = 8
+o.splitbelow = true
+o.splitright = true
+o.splitkeep = "cursor"
+o.winminwidth = 5
+o.scrolloff = 10
+o.sidescrolloff = 8
 
 -- Folds
-opt.foldlevel = 20
-opt.foldmethod = "expr"
-opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+o.foldlevel = 20
+o.foldmethod = "expr"
+o.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 
 -- Files & undo
-opt.autowrite = true
-opt.confirm = true
-opt.undofile = true
-opt.undolevels = 10000
-opt.updatetime = 200
+o.autowrite = true
+o.confirm = true
+o.undofile = true
+o.undolevels = 10000
+o.updatetime = 200
 
 -- Clipboard
-opt.clipboard = "unnamedplus"
+o.clipboard = "unnamedplus"
 -- Over SSH, copy to the local clipboard with OSC 52. Reading the terminal's clipboard
 -- blocks until it answers (or not at all), so paste returns what Neovim last copied.
 if vim.env.SSH_TTY or vim.env.SSH_CONNECTION then
@@ -100,18 +100,18 @@ if vim.env.SSH_TTY or vim.env.SSH_CONNECTION then
 end
 
 -- Completion
-opt.completeopt = "menu,menuone,noselect,popup"
-opt.wildmode = "longest:full,full"
+o.completeopt = "menu,menuone,noselect,popup"
+o.wildmode = "longest:full,full"
 
 -- Session
-opt.sessionoptions = "buffers,curdir,tabpages,winsize,help,globals,skiprtp,folds"
+o.sessionoptions = "buffers,curdir,tabpages,winsize,help,globals,skiprtp,folds"
 
 -- Shell
-opt.shell = "zsh"
+o.shell = "zsh"
 
 -- Mouse
-opt.mouse = "a"
+o.mouse = "a"
 
 -- Timing
-opt.timeoutlen = 300
-opt.jumpoptions = "view"
+o.timeoutlen = 300
+o.jumpoptions = "view"

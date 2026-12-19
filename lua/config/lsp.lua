@@ -25,7 +25,12 @@ vim.lsp.config("lua_ls", {
       end
     end
     client.config.settings = client.config.settings or {}
-    client.config.settings.Lua = vim.tbl_deep_extend("force", client.config.settings.Lua or {}, {
+    local lua_settings = client.config.settings.Lua
+    if type(lua_settings) ~= "table" then
+      lua_settings = {}
+    end
+    ---@cast lua_settings table
+    client.config.settings.Lua = vim.tbl_deep_extend("force", lua_settings, {
       runtime = {
         version = "LuaJIT",
         path = { "lua/?.lua", "lua/?/init.lua" },

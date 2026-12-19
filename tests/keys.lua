@@ -13,7 +13,7 @@ end
 
 -- The prompt is snacks.input (vim.ui.input). A headless run has no UI to open it in,
 -- so check the keys it will be built with: Esc and Ctrl-c must cancel from insert mode.
-local keys = (Snacks.config.get("input", {}).win or {}).keys or {}
+local keys = (require("snacks").config.get("input", {}).win or {}).keys or {}
 local function cancels(key, mode)
   for _, spec in pairs(keys) do
     if type(spec) == "table" and spec[1] == key then

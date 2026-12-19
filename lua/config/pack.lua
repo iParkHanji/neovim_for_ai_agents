@@ -9,7 +9,9 @@ vim.api.nvim_create_autocmd("PackChanged", {
       if not ev.data.active then
         vim.cmd.packadd("nvim-treesitter")
       end
-      pcall(vim.cmd, "TSUpdate")
+      pcall(function()
+        vim.cmd("TSUpdate")
+      end)
     end
   end,
 })

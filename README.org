@@ -362,17 +362,25 @@ with all submodule dependencies resolved.
   ="jdtls-java: no Java 21 or newer found"= (install a JDK 21+ or set =JAVA_HOME=) or
   Gradle daemon failures (JDK mismatch).
 
-* Key checks
+* Config checks
 
-=tests/keys.lua= lints the keys people press without thinking. It fails if one =Esc= or =Ctrl-c=
-no longer cancels an input prompt (such as the agent message), if an agent key (=<leader>a…=) is
-missing or duplicated, or if =<Esc>= in normal mode is taken over. Run it from the repository root:
+=./tests/check.sh= validates the configuration after any edit and exits non-zero on failure. It runs three checks:
+
+1. *Lua & shell syntax + LuaLS diagnostics* (=lua-language-server --check= against the running Neovim =VIMRUNTIME= with zero warnings allowed).
+2. *Key-binding checks* (=tests/keys.lua=): verifies that one =Esc= or =Ctrl-c= cancels an input prompt, every agent key (=<leader>a…=) exists without duplicates, and =<Esc>= in normal mode is preserved.
+3. *Headless startup & core options*: confirms Neovim loads cleanly and applies core options (=cursorline=, =shiftwidth=, =laststatus=, =formatoptions=).
+
+Run from the repository root:
+
+#+begin_src sh
+./tests/check.sh
+#+end_src
+
+To run only the key-binding check:
 
 #+begin_src sh
 nvim --headless -c 'luafile tests/keys.lua'
 #+end_src
-
-It prints =key checks passed= and exits 0, or lists what broke and exits 1.
 
 * References
 

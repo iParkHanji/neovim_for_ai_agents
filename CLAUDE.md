@@ -4,5 +4,5 @@ Use `AGENTS.md` as the primary repository guidance.
 
 Quick links:
 - Agent guidance: `AGENTS.md`
-- Database setup (DBUI + Oracle): `docs/ops/database.md`
+- Config checks: `./tests/check.sh`
 - User-facing docs and keymaps: `README.org`

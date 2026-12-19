@@ -50,7 +50,9 @@ vim.keymap.set("n", "<leader>xl", function()
       return
     end
   end
-  pcall(vim.cmd, "lopen")
+  pcall(function()
+    vim.cmd("lopen")
+  end)
 end, { desc = "Location list toggle" })
 vim.keymap.set("n", "<leader>xt", function()
   require("snacks").picker.grep({ search = "TODO|FIXME|HACK" })

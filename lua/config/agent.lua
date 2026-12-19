@@ -339,7 +339,7 @@ local function hunks()
   for _, line in ipairs(vim.split(diff, "\n", { plain = true })) do
     local start, count = line:match("^@@ %-%S+ %+(%d+),?(%d*) @@")
     if start then
-      start, count = math.max(tonumber(start), 1), tonumber(count) or 1
+      start, count = math.max(tonumber(start) or 1, 1), tonumber(count) or 1
       table.insert(out, { a = start, b = start + math.max(count, 1) - 1, head = line, lines = {} })
     elseif out[1] and line:match("^[-+ ]") then
       table.insert(out[#out].lines, line)

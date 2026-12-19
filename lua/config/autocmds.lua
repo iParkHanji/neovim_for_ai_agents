@@ -16,36 +16,39 @@ autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
 -- only in normal mode so no reload prompt interrupts editing.
 if vim.fn.has("nvim-0.13") == 0 then
   local checktime_timer = vim.uv.new_timer()
-  checktime_timer:start(
-    2000,
-    2000,
-    vim.schedule_wrap(function()
-      if vim.fn.mode() ~= "n" or vim.fn.getcmdwintype() ~= "" or vim.bo.buftype ~= "" or vim.bo.modified then
-        return
-      end
-      for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-        local bo = vim.bo[buf]
-        if vim.api.nvim_buf_is_loaded(buf) and bo.buftype == "" and not bo.modified then
-          if vim.api.nvim_buf_get_name(buf) ~= "" then
-            vim.cmd("silent! checktime " .. buf)
+  if checktime_timer then
+    checktime_timer:start(
+      2000,
+      2000,
+      vim.schedule_wrap(function()
+        if vim.fn.mode() ~= "n" or vim.fn.getcmdwintype() ~= "" or vim.bo.buftype ~= "" or vim.bo.modified then
+          return
+        end
+        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+          local bo = vim.bo[buf]
+          if vim.api.nvim_buf_is_loaded(buf) and bo.buftype == "" and not bo.modified then
+            if vim.api.nvim_buf_get_name(buf) ~= "" then
+              vim.cmd("silent! checktime " .. buf)
+            end
           end
         end
-      end
-    end)
-  )
-  autocmd("VimLeavePre", {
-    group = augroup("checktime_timer", { clear = true }),
-    callback = function()
-      checktime_timer:stop()
-      checktime_timer:close()
-    end,
-  })
+      end)
+    )
+    autocmd("VimLeavePre", {
+      group = augroup("checktime_timer", { clear = true }),
+      callback = function()
+        checktime_timer:stop()
+        checktime_timer:close()
+      end,
+    })
+  end
 end
 
 -- Highlight yanked text (vim.hl.hl_op on Nvim 0.13+, vim.hl.on_yank on 0.12)
 autocmd("TextYankPost", {
   group = augroup("highlight_yank", { clear = true }),
   callback = function()
+    ---@diagnostic disable-next-line: deprecated
     (vim.hl.hl_op or vim.hl.on_yank)()
   end,
 })

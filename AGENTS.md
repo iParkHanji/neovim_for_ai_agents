@@ -26,13 +26,16 @@ Shared guidance for AI coding agents working in this repository.
 - `bin/jdtls-java`: runs jdtls on a JDK 21+ (`ftplugin/java.lua` passes it as `--java-executable`)
 - `lua/plugins/*.lua`: setup modules loaded by `lua/config/pack.lua`
 - `ftplugin/java.lua`: lazy-loads `nvim-jdtls` and attaches `jdtls` on Java buffers
+- `tests/check.sh`: single-command config linter (syntax + LuaLS 0-warning check, `tests/keys.lua`, headless options)
+- `tests/keys.lua`: headless key-binding regression checks
 - `README.org`: user-facing docs and keymaps
 
 ## Validation Commands
 
+Run after any config change:
+
 ```bash
-for f in init.lua lua/config/*.lua lua/plugins/*.lua ftplugin/*.lua; do luac -p "$f"; done
-bash -n bin/jdtls-java
+./tests/check.sh
 nvim --headless "+checkhealth" "+qa"
 ```
 
