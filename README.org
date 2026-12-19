@@ -42,8 +42,8 @@ bridge are Neovim's own Lua.
 - *Fugitive + Gitsigns + Diffview* — the review tools: hunks, full diffs, file history, blame.
 - *Updates on purpose* — nothing updates in the background; run =:packupdate=, review the diff,
   =:w= to apply, and commit =nvim-pack-lock.json= (=:packdel= prunes removed plugins).
-- *Org stays readable* — nvim-orgmode gives highlighting, folding and links for =.org= files;
-  Emacs remains the tool for export and agenda.
+- *Org stays readable and actionable* — =org.nvim= (=xheisenbugx/org.nvim=) gives pure-Lua
+  Org mode highlighting, folding, links, agenda, capture, tables, Babel and export for =.org= files.
 
 ** Plugins (12)
 
@@ -54,7 +54,7 @@ bridge are Neovim's own Lua.
 | Finding     | snacks.nvim                                          |
 | Git         | vim-fugitive, gitsigns.nvim, diffview.nvim           |
 | Editing     | mini.ai, mini.pairs, mini.icons, which-key.nvim      |
-| Org         | orgmode                                              |
+| Org         | org.nvim                                             |
 | Theme       | hanji (local checkout or GitHub)                     |
 
 The Hanji colorscheme is loaded from a local checkout when present, else from GitHub.
@@ -273,18 +273,22 @@ Unified heading navigation across org and markdown. Matches Emacs convention.
 | n    | =[s= | org    | Prev same-level       |
 | n    | =]u= | org    | Parent heading        |
 
-** Orgmode Text Objects
+** Org Text Objects (=org.nvim=)
 
-| Mode | Key | Action                   |
-|------+-----+--------------------------|
-| o/x  | ic  | Inner heading            |
-| o/x  | ac  | Around heading           |
-| o/x  | is  | Inner subtree            |
-| o/x  | as  | Around subtree           |
-| o/x  | iC  | Inner heading from root  |
-| o/x  | aC  | Around heading from root |
-| o/x  | iS  | Inner subtree from root  |
-| o/x  | aS  | Around subtree from root |
+Press =g?= in any Org or agenda buffer to list all Vim (= <leader>o... =) and Emacs (= C-c ... =) bindings.
+
+| Mode | Key | Action                         |
+|------+-----+--------------------------------|
+| o/x  | ih  | Inner heading section          |
+| o/x  | ah  | Around heading section         |
+| o/x  | ir  | Inner subtree                  |
+| o/x  | ar  | Around subtree                 |
+| o/x  | ie  | Inner element (block, drawer)  |
+| o/x  | ae  | Around element (block, drawer) |
+| o/x  | ic  | Inner table cell               |
+| o/x  | ac  | Around table cell              |
+| o/x  | iL  | Inner link                     |
+| o/x  | aL  | Around link                    |
 
 ** Java (jdtls)
 

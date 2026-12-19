@@ -29,9 +29,9 @@
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
-    "orgmode": {
-      "rev": "65eed3046dd599f20392bc8b1ec87e98f2eb492c",
-      "src": "https://github.com/nvim-orgmode/orgmode"
+    "org.nvim": {
+      "rev": "5594e5e89fe1fb6e82f490dd8d232ad2e73a1c48",
+      "src": "https://github.com/xheisenbugx/org.nvim"
     },
     "snacks.nvim": {
       "rev": "c3c86b1f7bd0b5da81f04d6a36b137ae50f2f44e",

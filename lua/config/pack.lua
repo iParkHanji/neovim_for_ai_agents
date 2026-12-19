@@ -20,7 +20,7 @@ vim.pack.add({
   "https://github.com/tpope/vim-fugitive",
   "https://github.com/lewis6991/gitsigns.nvim",
   "https://github.com/sindrets/diffview.nvim",
-  "https://github.com/nvim-orgmode/orgmode",
+  "https://github.com/xheisenbugx/org.nvim",
   "https://github.com/folke/which-key.nvim",
   "https://github.com/echasnovski/mini.icons",
   "https://github.com/echasnovski/mini.ai",
@@ -41,4 +41,4 @@ require("plugins.editor")
 require("plugins.snacks")
 require("plugins.git")
 require("plugins.tree-sitter")
-require("plugins.orgmode")
+require("plugins.org")

@@ -16,7 +16,7 @@ else
 end
 
 -- Follow the terminal instead of pinning a palette. Neovim asks the terminal
--- for its background before user config loads and sets 'background'; cmux
+-- for its background before user config loads and sets 'background'; Rex/Ghostty
 -- follows macOS appearance, so light mode gets the light palette rather than
 -- dark foregrounds over a transparent ivory background.
 -- `theme` is synced inside load() so Neovim's own reload on :set bg=... also
