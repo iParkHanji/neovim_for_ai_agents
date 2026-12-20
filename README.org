@@ -22,12 +22,16 @@ bridge are Neovim's own Lua.
 - *No framework* — LazyVim was replaced by hand-picked plugins and Neovim built-ins.
 - *Built-in plugin manager* — =vim.pack= (=lua/config/pack.lua=) installs and pins plugins in
   =nvim-pack-lock.json=. No external plugin manager.
-- *Few language servers, native config* — =lua_ls=, =pyright=, =rust_analyzer= and =texlab=
+- *Few language servers, native config* — =lua_ls=, =ruff=, =rust_analyzer= and =texlab=
   (all from MacPorts) are configured directly with =vim.lsp.config()= in =lua/config/lsp.lua=,
   plus, when installed, [[https://github.com/ie-on-ai/silverplate][silverplate]], the author's
   word-list prose checker for Korean and English drafts (opt-in per folder with
   =.silverplate.toml= or =.jargon-terms.csv=). The code servers are for reading code; agents
   verify with compilers and tests in the terminal. No Mason, no server-defaults plugin.
+- *Native zero-dep statusline* — =lua/config/statusline.lua= renders a compact Hanji-synced
+  mode pill, buffer name (italic when modified, == read-only), monochrome filetype glyph,
+  Git branch (=gitsigns_head=), attached LSP, and compact diagnostics (=× ! ·=), matching the
+  companion Emacs modeline with zero statusline plugins.
 - *Native completion, linting, and commenting* — =vim.lsp.completion.enable()= with
   autotrigger, native async =shellcheck= diagnostics (=lua/config/lint.lua=), and the built-in
   =gc= operator.
@@ -66,8 +70,8 @@ git clone https://github.com/iParkHanji/neovim_for_ai_agents.git ~/.config/nvim
 nvim  # vim.pack clones the 11 GitHub plugins pinned in nvim-pack-lock.json on first run
 #+end_src
 
-Language servers and tools come from the system: =lua-language-server=, =pyright=,
-=rust-analyzer=, =texlab=, =shellcheck=, =shfmt=, =ruff= (MacPorts on macOS). Java needs =jdtls=
+Language servers and tools come from the system: =lua-language-server=, =ruff=,
+=rust-analyzer=, =texlab=, =shellcheck=, =shfmt= (MacPorts on macOS). Java needs =jdtls=
 (on =PATH= or under =~/.local/share/jdtls=) and a JDK 21 or newer. Neither Rex nor tmux is required: in a plain terminal the agent bridge defaults to the
 system clipboard (with built-in OSC 52 over SSH), and inside T3 Code it also offers this project's
 threads (it needs the =t3= command).
@@ -167,10 +171,15 @@ usual =is_vim= bindings in =tmux.conf=; Rex moves between its blocks with its ow
 |------+--------------+----------------|
 | n    | =<leader>ff= | Find files     |
 | n    | =<leader>fg= | Grep           |
-| n    | =<leader>fb= | Buffers        |
-| n    | =<leader>fh= | Help           |
-| n    | =<leader>fr= | Recent files   |
-| n    | =<leader>e=  | File explorer  |
+| n    | =<leader>/=  | Grep project (Emacs =SPC /= parity; =<C-q>= exports to quickfix) |
+| n    | =<leader>,=  | Switch buffer (Emacs =SPC ,= parity)                             |
+| n    | =<leader>.=  | Find files (Emacs =SPC .= parity)                                |
+| n    | =<leader>fb= | Buffers                                                          |
+| n    | =<leader>fh= | Help                                                             |
+| n    | =<leader>fr= | Recent files                                                     |
+| n    | =<leader>fp= | Projects / repositories                                          |
+| n    | =<leader>e=  | File explorer (root)                                             |
+| n    | =<leader>E=  | File explorer (current file directory)                           |
 
 ** Code
 
@@ -220,8 +229,10 @@ Fugitive is the primary Git UI, with Gitsigns for hunk operations and Diffview f
 
 | Mode | Key          | Action            |
 |------+--------------+-------------------|
-| n    | =<leader>gg= | Fugitive status   |
-| n    | =<leader>gc= | Fugitive commit   |
+| n    | =<leader>gg= | Fugitive status               |
+| n    | =<leader>gr= | Repositories (snacks projects)|
+| n    | =<leader>gs= | Git status (snacks picker)    |
+| n    | =<leader>gc= | Fugitive commit               |
 | n    | =<leader>gb= | Fugitive blame    |
 | n    | =<leader>gl= | Fugitive log      |
 | n    | =<leader>gd= | Diffview open     |

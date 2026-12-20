@@ -45,6 +45,8 @@ o.shiftround = true
 o.smartindent = true
 vim.opt.formatoptions:append("r")
 o.virtualedit = "block"
+--outside nvim edit
+o.autoread = true
 
 -- Search
 o.ignorecase = true

@@ -50,29 +50,14 @@ vim.lsp.config("lua_ls", {
   },
 })
 
-vim.lsp.config("pyright", {
-  cmd = { "pyright-langserver", "--stdio" },
+vim.lsp.config("ruff", {
+  cmd = { "ruff", "server" },
   filetypes = { "python" },
   root_markers = {
-    "pyrightconfig.json",
     "pyproject.toml",
-    "setup.py",
-    "setup.cfg",
-    "requirements.txt",
-    "Pipfile",
+    "ruff.toml",
+    ".ruff.toml",
     ".git",
-  },
-  settings = {
-    pyright = {
-      disableTaggedHints = true,
-    },
-    python = {
-      analysis = {
-        autoSearchPaths = true,
-        useLibraryCodeForTypes = true,
-        diagnosticMode = "openFilesOnly",
-      },
-    },
   },
 })
 
@@ -88,9 +73,9 @@ vim.lsp.config("texlab", {
   root_markers = { ".latexmkrc", "latexmkrc", ".texlabroot", "texlabroot", "Tectonic.toml", ".git" },
 })
 
--- lua_ls: the Neovim config itself; pyright: Python; rust_analyzer: Rust;
+-- lua_ls: the Neovim config itself; ruff: Python; rust_analyzer: Rust;
 -- texlab: LaTeX. Shell is covered by native shellcheck integration (lint.lua).
-vim.lsp.enable({ "lua_ls", "pyright", "rust_analyzer", "texlab" })
+vim.lsp.enable({ "lua_ls", "ruff", "rust_analyzer", "texlab" })
 
 -- silverplate (https://github.com/ie-on-ai/silverplate): the author's local word-list
 -- prose checker. Used only when on PATH, and only under a folder that opts in

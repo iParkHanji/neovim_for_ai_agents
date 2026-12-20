@@ -91,6 +91,8 @@ autocmd("FileType", {
     "qf",
     "checkhealth",
     "man",
+    "git",
+    "fugitiveblame",
     "gitsigns.blame",
   },
   callback = function(event)

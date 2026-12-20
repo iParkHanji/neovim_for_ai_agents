@@ -75,6 +75,8 @@ nvim --headless -c 'lua
   assert(vim.o.cursorline == true, "cursorline not enabled")
   assert(vim.o.shiftwidth == 2, "shiftwidth ~= 2")
   assert(vim.o.laststatus == 3, "laststatus ~= 3")
+  assert(vim.o.statusline == "%!v:lua.KpStatusline()", "statusline not wired")
+  assert(type(_G.KpStatusline()) == "string", "KpStatusline did not return string")
   assert(vim.opt.formatoptions:get().r == true, "formatoptions missing r")
   print("core options verified")
   vim.cmd("qa!")

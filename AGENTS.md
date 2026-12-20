@@ -6,14 +6,15 @@ Shared guidance for AI coding agents working in this repository.
 
 - Plugin loader: built-in `vim.pack` (`nvim-pack-lock.json`); 12 plugins (11 GitHub plugins tracked in `nvim-pack-lock.json` plus local/GitHub `hanji`)
 - LSP: native `vim.lsp.config/enable` in `lua/config/lsp.lua` (Neovim 0.12 or later; tested on 0.13); no server-defaults plugin and no Mason. Servers come from the system package manager.
-- Completion, linting (`shellcheck` via `vim.system()`), commenting, formatting, PNG preview (`vim.ui.img` + `vim.net.request`), UI2 messages, undo tree (`nvim.undotree`), and pane navigation are native
+- Completion, linting (`shellcheck` via `vim.system()`), commenting, formatting, statusline (`lua/config/statusline.lua`), PNG preview (`vim.ui.img` + `vim.net.request`), UI2 messages, undo tree (`nvim.undotree`), and pane navigation are native
 - No SQL database plugin or removed DAP/test extras; do not re-add them unless explicitly requested
 
 ## Key Files
 
 - `init.lua`: enables `vim._core.ui2` and loads `config/*` modules
 - `lua/config/pack.lua`: `PackChanged` hook (`TSUpdate`), `vim.pack.add` declarations, and `lua/plugins/*.lua` requires
-- `lua/config/lsp.lua`: native LSP server configs (`lua_ls`, `pyright`, `rust_analyzer`, `texlab`, optional `silverplate`) and `LspAttach` autocmd
+- `lua/config/lsp.lua`: native LSP server configs (`lua_ls`, `ruff`, `rust_analyzer`, `texlab`, optional `silverplate`) and `LspAttach` autocmd
+- `lua/config/statusline.lua`: zero-dep native statusline synced with Hanji (mode pill, buffer, filetype glyph, git branch, LSP, diagnostics)
 - `lua/config/lint.lua`: async `shellcheck` linter via `vim.system()` and `vim.diagnostic.set()`
 - `lua/config/image.lua`: native Neovim 0.13 PNG preview (`<leader>ip` / `<leader>ix`) for Markdown and Org links
 - `lua/config/navigate.lua`: C-h/j/k/l across windows, tmux panes and Rex blocks

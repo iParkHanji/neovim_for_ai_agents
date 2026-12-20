@@ -24,12 +24,16 @@ vim.api.nvim_create_autocmd("VimEnter", {
   callback = function()
     require("which-key").setup({
       delay = 0,
-      icons = { mappings = true },
+      icons = { mappings = false },
       spec = {
         { "<leader>a", group = "agent" },
+        { "<leader>b", group = "buffer" },
         { "<leader>c", group = "code" },
+        { "<leader>f", group = "find" },
+        { "<leader>g", group = "git" },
         { "<leader>i", group = "image" },
         { "<leader>x", group = "diagnostics/lists" },
+        { "<leader>y", group = "clipboard" },
       },
       plugins = {
         marks = true,
