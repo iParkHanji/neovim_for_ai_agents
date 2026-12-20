@@ -23,8 +23,14 @@ vim.api.nvim_create_autocmd("VimEnter", {
   once = true,
   callback = function()
     require("which-key").setup({
+      preset = "modern",
       delay = 0,
       icons = { mappings = false },
+      win = {
+        row = -2,
+        border = "rounded",
+        padding = { 1, 2 },
+      },
       spec = {
         { "<leader>a", group = "agent" },
         { "<leader>b", group = "buffer" },

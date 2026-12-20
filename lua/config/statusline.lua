@@ -62,6 +62,7 @@ local ft_icon_map = {
 
 local function setup_highlights()
   local sl = vim.api.nvim_get_hl(0, { name = "StatusLine", link = false })
+  local cl = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false })
   local cm = vim.api.nvim_get_hl(0, { name = "Comment", link = false })
   local err = vim.api.nvim_get_hl(0, { name = "DiagnosticError", link = false })
   local warn = vim.api.nvim_get_hl(0, { name = "DiagnosticWarn", link = false })
@@ -73,7 +74,7 @@ local function setup_highlights()
   local bg = sl.bg
   local fg = sl.fg
 
-  vim.api.nvim_set_hl(0, "KpStNormal", { fg = fg, bg = bg, bold = true })
+  vim.api.nvim_set_hl(0, "KpStNormal", { fg = fg, bg = cl.bg or bg, bold = true })
   vim.api.nvim_set_hl(0, "KpStInsert", { fg = fg, bg = diff_add.bg or bg, bold = true })
   vim.api.nvim_set_hl(0, "KpStVisual", { fg = fg, bg = diff_chg.bg or bg, bold = true })
   vim.api.nvim_set_hl(0, "KpStReplace", { fg = fg, bg = diff_del.bg or bg, bold = true })
@@ -163,17 +164,19 @@ end
 ---@return string
 function _G.KpStatusline()
   return table.concat({
+    " ",
     mode_segment(),
     "  ",
     buffer_segment(),
     filetype_segment(),
+    "%<",
     git_segment(),
     lsp_segment(),
     diag_segment(),
     "%=",
     hl("KpStDim", "%S"),
     "  ",
-    hl("KpStDim", "%l:%c  %p%% "),
+    hl("KpStDim", "%l:%c  %p%%  "),
   })
 end
 
