@@ -25,12 +25,12 @@
       "src": "https://github.com/mfussenegger/nvim-jdtls"
     },
     "nvim-treesitter": {
-      "rev": "dcd974bfc868509cefdee8260fb2b53f3bbed9ab",
+      "rev": "bd2f04e914c14758628908b07439165861055615",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
     "org.nvim": {
-      "rev": "5594e5e89fe1fb6e82f490dd8d232ad2e73a1c48",
+      "rev": "26995d29bffbb5ccad305938c8b4f3135896f7e5",
       "src": "https://github.com/xheisenbugx/org.nvim"
     },
     "snacks.nvim": {
